@@ -233,6 +233,20 @@ internal sealed partial class FMain : ExForm
         Invalidate(true);
     }
 
+    /// <summary>
+    ///     Prekreslí okno po zmene schémy podľa režimu Windows - spojenie a sledovanie logu GTN ostávajú.
+    /// </summary>
+    private void UpdateScheme()
+    {
+        this.ApplyThemeAndFonts();
+        ApplySearchBoxTheme();
+        // farby stavu a riadkov sa počítajú podľa pozadia
+        RefreshAllRows();
+        UpdateClock();
+        UpdateConnectionLabel();
+        Invalidate(true);
+    }
+
     private void ShowAppSettings()
     {
         using var form = new FAppSettings(_session, _commands);
@@ -347,6 +361,8 @@ internal sealed partial class FMain : ExForm
         AppRegistry.RegisterJumpList(GlobalResources.RRecentFiles);
         SetRecentGvd();
         AppUpdates.CheckOnStartup(this, Config);
+        // schema podla rezimu Windows aj po jeho zmene za behu
+        SystemTheme.Follow(_session, this, UpdateScheme);
 
         // grafikon zadany ako argument ma prednost pred naposledy otvorenym
         var path = _commandLine.Gvd;
