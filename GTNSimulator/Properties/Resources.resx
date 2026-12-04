@@ -520,6 +520,9 @@
   <data name="Cmd_Docs" xml:space="preserve">
     <value>Dokumentácia</value>
   </data>
+  <data name="Cmd_Exit" xml:space="preserve">
+    <value>Koniec</value>
+  </data>
   <data name="Grid_State" xml:space="preserve">
     <value>Stav</value>
   </data>

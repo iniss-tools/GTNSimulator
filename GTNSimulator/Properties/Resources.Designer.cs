@@ -1446,6 +1446,15 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Koniec.
+        /// </summary>
+        internal static string Cmd_Exit {
+            get {
+                return ResourceManager.GetString("Cmd_Exit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stav.
         /// </summary>
         internal static string Grid_State {
