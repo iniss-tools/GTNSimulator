@@ -138,10 +138,10 @@ internal sealed class MainWindow : IDisposable
         Pump.Events();
     }
 
-    public static Form CreateSettings(string page)
+    public Form CreateSettings(string page)
     {
-        // bez prikazov hlavneho okna - strom skratiek podla katalogu (Activator nepozna volitelne parametre)
-        var form = CreateDialog("GTNSimulator.FAppSettings", Program.Session, null!);
+        // prikazy hlavneho okna - strom skratiek zoskupeny podla ponuky ako v programe
+        var form = CreateDialog("GTNSimulator.FAppSettings", Program.Session, Field("_commands")!);
         form.GetType().GetMethod("PreselectMenuItem", Program.Any)!.Invoke(form, [page]);
         return form;
     }

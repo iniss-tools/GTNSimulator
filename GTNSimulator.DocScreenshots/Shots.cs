@@ -39,7 +39,7 @@ internal sealed class Shots(Program.Options options, string theme, List<string> 
                      ("styly", "pStyles"),
                      ("pisma", "pFonts"),
                  })
-            Dialog($"nastavenia-programu/{slug}", () => MainWindow.CreateSettings(panel));
+            Dialog($"nastavenia-programu/{slug}", () => main.CreateSettings(panel));
         Dialog("plan/pridat-meskanie", () => MainWindow.CreateDialog("GTNSimulator.FAddDelay", 2, Day.AddHours(9).AddMinutes(15)));
         Dialog("plan/kolaje", main.CreateTracks);
         Dialog("plan/vyluka-kolaje", () => main.CreateTrackClosure(Day));
