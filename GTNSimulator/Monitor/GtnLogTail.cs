@@ -1,3 +1,4 @@
+using GTNSimulator.Data;
 using ToolsCore.Iniss.Tools;
 
 namespace GTNSimulator.Monitor;
@@ -127,6 +128,29 @@ public sealed class GtnLogTail
         {
             return 0;
         }
+    }
+
+    /// <summary>
+    ///     Log rozhrania podľa nastavení - zadaný súbor, inak denný log servera INISS2, inak nájdený pri grafikone INISS 3.39.
+    /// </summary>
+    /// <param name="configured">Cesta z nastavení programu; prázdna = nájsť.</param>
+    /// <param name="stations">Otvorené stanice.</param>
+    /// <param name="gvdDir">Otvorený priečinok grafikonu.</param>
+    /// <returns>Sledovanie logu, alebo <see langword="null" />, ak sa log nenašiel.</returns>
+    public static GtnLogTail? Create(string configured, GvdStations? stations, string? gvdDir)
+    {
+        ArgumentNullException.ThrowIfNull(configured);
+
+        var path = configured.Trim();
+        if (path.Length > 0)
+            return new GtnLogTail(path);
+
+        if (stations?.Iniss2 is { } iniss2)
+            return new GtnLogTail(() => iniss2.GtnLogFile(DateOnly.FromDateTime(DateTime.Now)));
+
+        path = gvdDir is null ? "" : Find(gvdDir) ?? "";
+
+        return path.Length == 0 ? null : new GtnLogTail(path);
     }
 
     /// <summary>

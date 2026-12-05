@@ -19,6 +19,9 @@ public sealed class SimulationEngine : IDisposable
 
     private System.Threading.Timer? _timer;
     private DateTime _virtualStart;
+    private DateTime? _until;
+    // beh sleduje _until - spustil sa pred nim
+    private bool _untilArmed;
     private int _ticking;
     private bool _disposed;
 
@@ -118,6 +121,32 @@ public sealed class SimulationEngine : IDisposable
     }
 
     /// <summary>
+    ///     Virtuálny čas, v ktorom sa beh sám pozastaví - koniec simulovaného úseku dňa; <see langword="null" /> = bez konca.
+    ///     Sleduje ho len beh spustený pred ním, ďalší štart za ním pokračuje bez konca. Naplánovanie dňa ho zruší.
+    /// </summary>
+    public DateTime? Until
+    {
+        get
+        {
+            lock (_sync)
+                return _until;
+        }
+        set
+        {
+            lock (_sync)
+            {
+                _until = value;
+                _untilArmed = _timer is not null && value is { } until && RawTime() < until;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Beh sa pozastavil v čase <see cref="Until" />. Volá sa z vlákna časovača po odoslaní udalostí do tohto času.
+    /// </summary>
+    public event EventHandler? UntilReached;
+
+    /// <summary>
     ///     Udalosť, ktorej čas nastal, aj s hotovou správou. Volá sa z vlákna časovača.
     /// </summary>
     public event EventHandler<SimEventDueEventArgs>? EventDue;
@@ -148,6 +177,8 @@ public sealed class SimulationEngine : IDisposable
             StopTimer();
 
             Day = day.Date;
+            _until = null;
+            _untilArmed = false;
 
             var planner = new DayPlanner(Stations, Options);
             Runs = planner.Plan(Day);
@@ -190,6 +221,7 @@ public sealed class SimulationEngine : IDisposable
             if (_timer is not null)
                 return;
 
+            _untilArmed = _until is { } until && RawTime() < until;
             _clock.Start();
             _timer = new System.Threading.Timer(Tick, null, 0, TickMilliseconds);
 
@@ -381,6 +413,7 @@ public sealed class SimulationEngine : IDisposable
 
             if (running)
             {
+                _untilArmed = _until is { } until && time < until;
                 _clock.Start();
                 _timer = new System.Threading.Timer(Tick, null, 0, TickMilliseconds);
             }
@@ -442,7 +475,17 @@ public sealed class SimulationEngine : IDisposable
 
         try
         {
-            Pump(VirtualTime);
+            DateTime now;
+            bool reached;
+            lock (_sync)
+            {
+                now = CurrentTime();
+                reached = _untilArmed && now >= _until;
+            }
+
+            Pump(now);
+            if (reached)
+                ReachUntil();
         }
         catch (Exception e)
         {
@@ -455,11 +498,42 @@ public sealed class SimulationEngine : IDisposable
         }
     }
 
-    private DateTime CurrentTime() => _virtualStart + TimeSpan.FromTicks((long)(_clock.Elapsed.Ticks * Options.TimeFactor));
+    /// <summary>
+    ///     Pozastaví beh presne v čase <see cref="Until" /> - udalosti do neho už odišli.
+    /// </summary>
+    private void ReachUntil()
+    {
+        lock (_sync)
+        {
+            if (!_untilArmed || _until is not { } until)
+                return;
+
+            StopTimer();
+            _untilArmed = false;
+            _virtualStart = until;
+            _clock.Reset();
+
+            OnLog(Texts.F(Resources.Engine_UntilReached, until));
+        }
+
+        UntilReached?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    ///     Virtuálny čas - beh, ktorý sleduje <see cref="Until" />, ho neprekročí.
+    /// </summary>
+    private DateTime CurrentTime()
+    {
+        var time = RawTime();
+        return _untilArmed && _until is { } until && time > until ? until : time;
+    }
+
+    private DateTime RawTime() => _virtualStart + TimeSpan.FromTicks((long)(_clock.Elapsed.Ticks * Options.TimeFactor));
 
     private void StopTimer()
     {
         _clock.Stop();
+        _untilArmed = false;
 
         if (_timer is null)
             return;

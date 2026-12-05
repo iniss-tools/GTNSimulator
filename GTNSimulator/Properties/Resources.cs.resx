@@ -859,6 +859,7 @@ scénář.gtn: scénář dne, který se otevře po grafikonu (i se stanicemi sc�
   více čárkou nebo opakováním, all = všechny kromě zastávek
 --day datum: den simulace (2026-10-20 nebo 20.10.2026)
 --from čas: čas, od kterého se simuluje (14:30)
+--until čas: čas, ve kterém se simulace pozastaví (16:00)
 --speed n: zrychlení času (1 až 600)
 --seed n: seed náhody místo seedu z nastavení
 --host adresa: adresa INISSu místo adresy z nastavení
@@ -944,5 +945,235 @@ Hodnoty z příkazového řádku platí do zavření programu, nastavení se nem
   </data>
   <data name="Cmd_ResetLayout" xml:space="preserve">
     <value>Obnovit rozložení okna</value>
+  </data>
+  <data name="Engine_UntilReached" xml:space="preserve">
+    <value>Konec úseku: pozastaveno na {0:dd.MM.yyyy HH:mm:ss}.</value>
+  </data>
+  <data name="Sim_Offline" xml:space="preserve">
+    <value>StationSimulator {0} neodpovídá: {1}</value>
+  </data>
+  <data name="Sim_Untrusted" xml:space="preserve">
+    <value>Certifikátu StationSimulatoru {0} tento počítač nedůvěřuje.</value>
+  </data>
+  <data name="Sim_Timeout" xml:space="preserve">
+    <value>StationSimulator {0} neodpověděl do {1} s.</value>
+  </data>
+  <data name="Sim_HttpsRequired" xml:space="preserve">
+    <value>StationSimulator ze sítě přijímá jen HTTPS, zadej adresu {0}.</value>
+  </data>
+  <data name="Sim_KeyMissing" xml:space="preserve">
+    <value>StationSimulator {0} vyžaduje přihlášení. Zadejte přístupový klíč v nastavení programu nebo v proměnné prostředí {1}.</value>
+  </data>
+  <data name="Sim_KeyRejected" xml:space="preserve">
+    <value>StationSimulator {0} přístupový klíč odmítl. Zkontrolujte klíč v nastavení programu nebo v proměnné prostředí {1}.</value>
+  </data>
+  <data name="Sim_Forbidden" xml:space="preserve">
+    <value>Přístupový klíč nemá ve StationSimulatoru {0} potřebné oprávnění: {1}</value>
+  </data>
+  <data name="Sim_Rejected" xml:space="preserve">
+    <value>StationSimulator odmítl požadavek ({0}): {1}</value>
+  </data>
+  <data name="Sim_BadResponse" xml:space="preserve">
+    <value>StationSimulator {0} vrátil nečitelnou odpověď.</value>
+  </data>
+  <data name="Args_UntilBeforeFrom" xml:space="preserve">
+    <value>Konec {0:HH:mm:ss} musí být po začátku {1:HH:mm:ss}.</value>
+  </data>
+  <data name="Cli_WindowOnly" xml:space="preserve">
+    <value>Přepínač {0} patří oknu programu, běh bez okna ho nepoužívá.</value>
+  </data>
+  <data name="Cli_ChooseStations" xml:space="preserve">
+    <value>Grafikon {0} má více stanic a v okně programu ještě nejsou vybrané. Vyberte je přepínačem --station.</value>
+  </data>
+  <data name="Cli_Failed" xml:space="preserve">
+    <value>Běh se nepodařil: {0}</value>
+  </data>
+  <data name="Cli_ReportRecorded" xml:space="preserve">
+    <value>Záznam {0} je nový základ. Další běh s ním porovnáš přepínačem --compare {0}.</value>
+  </data>
+  <data name="Cli_ReportSame" xml:space="preserve">
+    <value>Bez rozdílů oproti záznamu {0}, porovnané tabule: {1}.</value>
+  </data>
+  <data name="Cli_ReportDifferent" xml:space="preserve">
+    <value>Rozdíly oproti záznamu {0} na tabulích: {1} z {2}.</value>
+  </data>
+  <data name="Cli_PlanSame" xml:space="preserve">
+    <value>Grafikon i vylosovaný plán jsou stejné jako v základu, rozdíly tedy způsobil INISS (skript hlášení nebo nastavení).</value>
+  </data>
+  <data name="Cli_PlanDiffers" xml:space="preserve">
+    <value>Grafikon je stejný jako v základu, vylosovaný plán se však liší (seed, nastavení modelu, vyloučené koleje nebo scénář).</value>
+  </data>
+  <data name="Cli_TimetableDiffers" xml:space="preserve">
+    <value>Grafikon se od základu změnil.</value>
+  </data>
+  <data name="Cli_ReportUrl" xml:space="preserve">
+    <value>Porovnání na webu: {0}</value>
+  </data>
+  <data name="Cli_ReportBoard" xml:space="preserve">
+    <value>{0} {1}: {2}</value>
+  </data>
+  <data name="Cli_BoardDifferent" xml:space="preserve">
+    <value>jiný průběh</value>
+  </data>
+  <data name="Cli_BoardOnlyBaseline" xml:space="preserve">
+    <value>ukazovala jen v základu</value>
+  </data>
+  <data name="Cli_BoardOnlyCurrent" xml:space="preserve">
+    <value>ukazovala jen v novém záznamu</value>
+  </data>
+  <data name="Cli_ReportStep" xml:space="preserve">
+    <value>  {0}  {1}</value>
+  </data>
+  <data name="Cli_StepChanged" xml:space="preserve">
+    <value>jiný text</value>
+  </data>
+  <data name="Cli_StepRemoved" xml:space="preserve">
+    <value>chybí</value>
+  </data>
+  <data name="Cli_StepAdded" xml:space="preserve">
+    <value>navíc</value>
+  </data>
+  <data name="Cli_ReportBefore" xml:space="preserve">
+    <value>    před: {0}</value>
+  </data>
+  <data name="Cli_ReportAfter" xml:space="preserve">
+    <value>    po:   {0}</value>
+  </data>
+  <data name="Cli_EmptyBoard" xml:space="preserve">
+    <value>(prázdná)</value>
+  </data>
+  <data name="Cli_ReportMoreSteps" xml:space="preserve">
+    <value>  ... a další rozdíly: {0}</value>
+  </data>
+  <data name="Cli_Warning" xml:space="preserve">
+    <value>Upozornění: {0}</value>
+  </data>
+  <data name="Cli_UntilEnd" xml:space="preserve">
+    <value>konec dne</value>
+  </data>
+  <data name="Cli_Parameters" xml:space="preserve">
+    <value>Den {0}, od {1} do {2}, seed {3}, rychlost {4}x, náběh {5} min</value>
+  </data>
+  <data name="Cli_BadSimulatorUrl" xml:space="preserve">
+    <value>Adresa StationSimulatoru {0} není platná adresa HTTP nebo HTTPS.</value>
+  </data>
+  <data name="Cli_Checking" xml:space="preserve">
+    <value>StationSimulator {0}: ověřuji přístup a záznamy.</value>
+  </data>
+  <data name="Cli_RecorderBusy" xml:space="preserve">
+    <value>Ve StationSimulatoru už běží záznam {0}. Zastavte ho a spusťte běh znovu.</value>
+  </data>
+  <data name="Cli_ReplayBusy" xml:space="preserve">
+    <value>StationSimulator přehrává záznam {0}, tabule by ukazovaly jeho obsah. Zastavte přehrávání a spusťte běh znovu.</value>
+  </data>
+  <data name="Cli_BaselineMissing" xml:space="preserve">
+    <value>Záznam {0} ve StationSimulatoru není.</value>
+  </data>
+  <data name="Cli_BaselineNoNote" xml:space="preserve">
+    <value>Záznam {0} nevznikl regresním během, parametry z něj nelze doplnit.</value>
+  </data>
+  <data name="Cli_ScenarioFailed" xml:space="preserve">
+    <value>Scénář {0} nelze načíst: {1}</value>
+  </data>
+  <data name="Cli_NoGvd" xml:space="preserve">
+    <value>Zadejte složku grafikonu nebo základní záznam z regresního běhu (--compare).</value>
+  </data>
+  <data name="Cli_DiffersFromBaseline" xml:space="preserve">
+    <value>Parametry se liší od základu {0}: {1}</value>
+  </data>
+  <data name="Cli_SpeedWarning" xml:space="preserve">
+    <value>Při rychlosti {0}x sedí tabule a hlášení vyvolaná zprávami, automatika INISSu se však řídí jeho hodinami. Ověří ji jen běh 1x.</value>
+  </data>
+  <data name="Cli_Loaded" xml:space="preserve">
+    <value>Grafikon {0}: {1}</value>
+  </data>
+  <data name="Cli_ScenarioChangesFailed" xml:space="preserve">
+    <value>Změny ze scénáře, které nešlo použít: {0}</value>
+  </data>
+  <data name="Cli_NoTrains" xml:space="preserve">
+    <value>Ve dni {0:d} ve zvolených stanicích nejede žádný vlak.</value>
+  </data>
+  <data name="Cli_Warmup" xml:space="preserve">
+    <value>Náběh od {0:HH:mm:ss} do {1:HH:mm:ss}, záznam ještě neběží.</value>
+  </data>
+  <data name="Cli_RecordingStarted" xml:space="preserve">
+    <value>Záznam {0} běží.</value>
+  </data>
+  <data name="Cli_Settling" xml:space="preserve">
+    <value>Konec úseku, čekám {0} s, než INISS dopíše tabule.</value>
+  </data>
+  <data name="Cli_RecordingStopped" xml:space="preserve">
+    <value>Záznam {0} zastaven.</value>
+  </data>
+  <data name="Cli_RecordingAborted" xml:space="preserve">
+    <value>Záznam {0} zastaven předčasně, není úplný.</value>
+  </data>
+  <data name="Cli_RecordingEmpty" xml:space="preserve">
+    <value>Záznam {0} je prázdný, INISS během běhu tabulím nic neposlal. Zkontrolujte, zda má tabule nasměrované na StationSimulator.</value>
+  </data>
+  <data name="Cli_Comparing" xml:space="preserve">
+    <value>Porovnávám se záznamem {0}.</value>
+  </data>
+  <data name="Cli_SendFailed" xml:space="preserve">
+    <value>Zprávu se nepodařilo odeslat, spojení s INISSem se přerušilo: {0}</value>
+  </data>
+  <data name="Cli_Progress" xml:space="preserve">
+    <value>{0:HH:mm:ss}  události {1}/{2}, odesláno {3}</value>
+  </data>
+  <data name="Cli_Cancelled" xml:space="preserve">
+    <value>Běh přerušen.</value>
+  </data>
+  <data name="Cli_ReportFailed" xml:space="preserve">
+    <value>Výsledek se nepodařilo zapsat do {0}: {1}</value>
+  </data>
+  <data name="Cli_StopFailed" xml:space="preserve">
+    <value>Záznam {0} se nepodařilo zastavit: {1}</value>
+  </data>
+  <data name="Cli_ReportSaved" xml:space="preserve">
+    <value>Výsledek zapsán do {0}.</value>
+  </data>
+  <data name="Cli_Help" xml:space="preserve">
+    <value>Regresní test GTNSimulatoru bez okna: přehraje úsek dne do INISSu, ve StationSimulatoru nahraje, co ukazovaly tabule,
+a porovná to se starším záznamem.
+
+gtnsim [grafikon] [scénář.gtn] [přepínače]
+
+grafikon: složka grafikonu stanice nebo grafikonu INISS2 (při --compare i z poznámky základu)
+scénář.gtn: scénář dne s ručními změnami
+--station s: stanice INISS2 místo naposledy vybraných, číslo nebo název složky,
+  více čárkou nebo opakováním, all = všechny kromě zastávek
+--day datum: den simulace (2026-10-20 nebo 20.10.2026), výchozí dnes
+--from čas: začátek záznamu (14:30), výchozí začátek dne
+--until čas: konec úseku (16:00), výchozí poslední událost dne
+--warmup n: náběh před záznamem v minutách (0 až 240, výchozí 30)
+--settle n: čekání po konci úseku v sekundách (0 až 600, výchozí 10)
+--speed n: zrychlení času (1 až 600, výchozí 1)
+--seed n: seed náhody místo seedu z nastavení
+--host adresa, --port n: INISS místo adresy z nastavení
+--record adresa: StationSimulator místo adresy z nastavení (http://localhost:5470)
+--compare záznam: porovnat se záznamem, chybějící parametry se doplní z něj
+--report soubor: výsledek do souboru, .json jako JSON, jinak text
+
+Přístupový klíč StationSimulatoru je v nastavení GTNSimulatoru nebo v proměnné STATIONSIMULATOR_KEY.
+Návratový kód: 0 bez rozdílů nebo nový základ, 1 rozdíly na tabulích, 2 chyba.</value>
+  </data>
+  <data name="Cli_ArgsErrors" xml:space="preserve">
+    <value>Chybné argumenty příkazového řádku:
+
+{0}
+
+Nápověda: gtnsim --help</value>
+  </data>
+  <data name="Settings_SimUrlInvalid" xml:space="preserve">
+    <value>Adresa StationSimulatoru musí být adresa HTTP nebo HTTPS, například http://localhost:5470.</value>
+  </data>
+  <data name="Log_UntilSet" xml:space="preserve">
+    <value>Simulace se pozastaví na {0:dd.MM.yyyy HH:mm:ss}.</value>
+  </data>
+  <data name="Args_UntilPassed" xml:space="preserve">
+    <value>Konec úseku {0:HH:mm:ss} už uplynul, simulace se sama nepozastaví.</value>
+  </data>
+  <data name="Args_UntilNoPlan" xml:space="preserve">
+    <value>Konec úseku {0:HH:mm:ss} se nepoužil, den není naplánovaný. Přidejte --plan nebo --start.</value>
   </data>
 </root>

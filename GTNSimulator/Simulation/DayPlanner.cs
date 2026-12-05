@@ -68,8 +68,10 @@ public sealed class DayPlanner
     ///     Pri viacerých staniciach patrí do dňa každý vlak, ktorý v ten deň ide niektorou stanicou, a to vo všetkých
     ///     staniciach svojej trasy - aj tých pred polnocou a po nej. Meškanie sa vylosuje v prvej stanici trasy a ďalšie
     ///     stanice z neho vychádzajú (<see cref="DelayModel.NextLineDelay" />). Každá jazda vlaku má vlastný generátor
-    ///     náhody odvodený zo seedu a z jazdy, takže pridanie stanice zmení len vlaky, ktoré ňou idú, a vlak cez polnoc
-    ///     má v pláne oboch dní rovnaké meškanie. Jedna stanica sa plánuje rovnako ako predtým.
+    ///     náhody odvodený zo seedu, čísla vlaku a dňa jazdy (<see cref="TrainSeed" />), takže pridanie stanice alebo
+    ///     vlaku zmení len vlaky, ktorých sa týka, a vlak cez polnoc má v pláne oboch dní rovnaké meškanie. Jedna stanica
+    ///     sa plánuje rovnako ako predtým jedným generátorom v poradí vlakov, s <see cref="SimulationOptions.PerTrainRandom" />
+    ///     ako viac staníc po vlakoch.
     /// </remarks>
     /// <param name="day">Deň, ktorý sa má naplánovať.</param>
     /// <returns>Jazdy vlakov zoradené podľa prvej udalosti.</returns>
@@ -100,6 +102,13 @@ public sealed class DayPlanner
 
         foreach (var run in runs)
         {
+            // po vlakoch: kazda jazda vlastny generator - pridanie alebo zrusenie vlaku nezmeni losy ostatnych
+            if (_options.PerTrainRandom)
+            {
+                random = new Random(RunSeed(run));
+                delays = new DelayModel(_options, random);
+            }
+
             AssignDelays(run, delays);
             AssignDelayReason(run, random);
             AssignTrack(run, station.TrackOn(run.Train, day), allocator, random);
@@ -146,7 +155,7 @@ public sealed class DayPlanner
 
         foreach (var (journey, runs) in chains)
         {
-            var random = new Random(JourneySeed(_options.Seed, journey));
+            var random = new Random(TrainSeed(_options.Seed, runs[0].Station.Iniss2!.JourneyNumber(runs[0].Train), journey.Run));
             var delays = new DelayModel(_options, random);
             TrainRun? previous = null;
 
@@ -220,16 +229,44 @@ public sealed class DayPlanner
     }
 
     /// <summary>
-    ///     Seed generátora jazdy vlaku - závisí len od seedu simulácie a od jazdy, nie od ostatných vlakov a staníc.
+    ///     Seed jazdy jednej stanice pri losovaní po vlakoch - rovnaký ako pri viacerých staniciach, takže vlak má v prvej
+    ///     stanici trasy rovnaké meškanie, či sa simuluje sám alebo s ďalšími.
     /// </summary>
-    private static int JourneySeed(int seed, TrainJourney journey)
+    private int RunSeed(TrainRun run) => run.Station.Iniss2 is { } iniss2
+        ? TrainSeed(_options.Seed, iniss2.JourneyNumber(run.Train), iniss2.Journey(run.Train, run.StationDay).Run)
+        : TrainSeed(_options.Seed, run.Train.Number, DateOnly.FromDateTime(run.StationDay));
+
+    /// <summary>
+    ///     Seed generátora jazdy vlaku - závisí len od seedu simulácie, čísla vlaku a dňa jazdy, nie od ostatných vlakov,
+    ///     staníc ani poradia vlakov v grafikone. Dve jazdy s rovnakým číslom v ten istý deň dostanú rovnaký seed, čo
+    ///     nevadí - len sa im rovnako vylosuje.
+    /// </summary>
+    /// <param name="seed">Seed simulácie.</param>
+    /// <param name="number">Číslo vlaku (pri INISS2 prvé číslo trasy).</param>
+    /// <param name="run">Deň jazdy - deň odchodu z východzej stanice trasy.</param>
+    /// <returns>Seed generátora náhody jazdy.</returns>
+    public static int TrainSeed(int seed, string number, DateOnly run)
     {
+        ArgumentNullException.ThrowIfNull(number);
+
         var hash = Mix((uint)seed);
-        hash = Mix(hash ^ (uint)journey.Train);
-        hash = Mix(hash ^ (uint)journey.Variant);
-        hash = Mix(hash ^ (uint)journey.Run.DayNumber);
+        hash = Mix(hash ^ NumberHash(number.Trim()));
+        hash = Mix(hash ^ (uint)run.DayNumber);
 
         return (int)(hash & int.MaxValue);
+    }
+
+    // FNV-1a - stabilny medzi behmi programu, na rozdiel od string.GetHashCode
+    private static ulong NumberHash(string number)
+    {
+        var hash = 14695981039346656037UL;
+        foreach (var c in number)
+        {
+            hash ^= c;
+            hash *= 1099511628211UL;
+        }
+
+        return hash;
     }
 
     // SplitMix64 - stabilny medzi behmi programu, na rozdiel od GetHashCode

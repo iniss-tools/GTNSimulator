@@ -59,6 +59,21 @@ public sealed class Iniss2Source
     }
 
     /// <summary>
+    ///     Vráti číslo, ktorým vlak vychádza z prvej stanice svojej varianty. Je rovnaké vo všetkých staniciach trasy
+    ///     a nezávisí od poradia vlakov v súbore <c>GV.XML</c>, takže sa podľa neho dá jazde odvodiť stabilný seed.
+    /// </summary>
+    /// <param name="train">Vlak.</param>
+    /// <returns>Prvé číslo vlaku na trase, ak ho trasa nemá, číslo v stanici.</returns>
+    public string JourneyNumber(Train train)
+    {
+        ArgumentNullException.ThrowIfNull(train);
+
+        var call = _calls[train.ID].Call;
+
+        return call.Variant.Stops.FirstOrDefault(stop => stop.Number.Length > 0)?.Number ?? call.Number;
+    }
+
+    /// <summary>
     ///     Vráti poradie zastavenia v trase varianty. Podľa neho idú zastavenia jednej jazdy za sebou.
     /// </summary>
     /// <param name="train">Vlak.</param>

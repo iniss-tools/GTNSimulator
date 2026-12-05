@@ -27,6 +27,7 @@ public record GTNSimulatorConfig : ConfigBase
         Stations = original.Stations.Clone();
         View = original.View with { };
         McpServer = (GtnMcpSettings)original.McpServer.Clone();
+        StationSimulator = original.StationSimulator with { };
     }
 
     /// <summary>
@@ -64,6 +65,12 @@ public record GTNSimulatorConfig : ConfigBase
     /// </summary>
     [XmlElement("McpServer")]
     public GtnMcpSettings McpServer { get; set; } = new();
+
+    /// <summary>
+    ///     StationSimulator, ktorý nahráva a porovnáva tabule pri regresnom behu.
+    /// </summary>
+    [XmlElement("StationSimulator")]
+    public StationSimulatorSettings StationSimulator { get; set; } = new();
 
     /// <inheritdoc />
     public override string LinkAppSettingsGuide => "https://iniss-tools.fvat.sk/docs/gtnsimulator/nastavenia-programu/";

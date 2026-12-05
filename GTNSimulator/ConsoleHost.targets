@@ -1,0 +1,39 @@
+<Project>
+	<!-- gtnsim.exe: kopia spustaca GTNSimulator.exe s konzolovym subsystemom. Spusta tu istu zostavu (GTNSimulator.dll,
+	     jej runtimeconfig a deps), takze ma rovnake nastavenia a logy; Program.Main podla nazvu spustaca zvoli beh bez okna.
+	     Spustac s oknom (subsystem GUI) konzolu nema - prikazovy riadok by na neho necakal a vystup by sa stratil. -->
+	<PropertyGroup>
+		<ConsoleHostName>gtnsim</ConsoleHostName>
+	</PropertyGroup>
+
+	<UsingTask TaskName="SetConsoleSubsystem" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Source ParameterType="System.String" Required="true" />
+			<Destination ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				var bytes = System.IO.File.ReadAllBytes(Source);
+				// za podpisom PE (4 B) je hlavicka suboru (20 B), v nepovinnej hlavicke je Subsystem na posune 68 (PE32 aj PE32+)
+				var pe = System.BitConverter.ToInt32(bytes, 0x3C);
+				var subsystem = pe + 4 + 20 + 68;
+				if (bytes[pe] != (byte)'P' || bytes[pe + 1] != (byte)'E' || System.BitConverter.ToUInt16(bytes, subsystem) != 2)
+				{
+					Log.LogError("Spustac {0} nie je program s oknom (subsystem GUI).", Source);
+					return false;
+				}
+
+				bytes[subsystem] = 3;
+				System.IO.File.WriteAllBytes(Destination, bytes);
+			]]></Code>
+		</Task>
+	</UsingTask>
+
+	<Target Name="CreateConsoleHost" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(UseAppHost)' != 'false'"
+	        Inputs="$(TargetDir)$(AssemblyName).exe" Outputs="$(TargetDir)$(ConsoleHostName).exe">
+		<SetConsoleSubsystem Source="$(TargetDir)$(AssemblyName).exe" Destination="$(TargetDir)$(ConsoleHostName).exe" />
+		<ItemGroup>
+			<FileWrites Include="$(TargetDir)$(ConsoleHostName).exe" />
+		</ItemGroup>
+	</Target>
+</Project>

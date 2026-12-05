@@ -1,3 +1,4 @@
+using GTNSimulator.Data;
 using GTNSimulator.Simulation;
 using System.ComponentModel;
 using System.Xml.Serialization;
@@ -46,6 +47,12 @@ public record SimulationSettings
     public int DelayReasonPercent { get; set; } = 60;
 
     /// <summary>
+    ///     Losovať pre každý vlak zvlášť - viď <see cref="SimulationOptions.PerTrainRandom" />.
+    /// </summary>
+    [XmlElement("PerTrainRandom"), DefaultValue(false)]
+    public bool PerTrainRandom { get; set; }
+
+    /// <summary>
     ///     Koľko minút pred príchodom sa stavia vjazdová vlaková cesta.
     /// </summary>
     [XmlElement("EntryRouteLead"), DefaultValue(4)]
@@ -68,4 +75,41 @@ public record SimulationSettings
     /// </summary>
     [XmlElement("LineTrack"), DefaultValue(SimulationOptions.DefaultLineTrack)]
     public string LineTrack { get; set; } = SimulationOptions.DefaultLineTrack;
+
+    /// <summary>
+    ///     Nastavenia simulácie podľa nastavení programu.
+    /// </summary>
+    /// <param name="seed">Seed - z nastavení alebo z príkazového riadka.</param>
+    /// <param name="timeFactor">Zrýchlenie času.</param>
+    /// <param name="delayReasons">Poradové čísla použiteľných dôvodov meškania stanice.</param>
+    /// <param name="stations">Otvorené stanice; <see langword="null" /> = bez grafikonu.</param>
+    /// <param name="excludedTracks">Koľaje stanice vylúčené z plánovania v nastaveniach programu.</param>
+    /// <returns>Nastavenia simulácie.</returns>
+    public SimulationOptions ToOptions(int seed, double timeFactor, IEnumerable<int> delayReasons, GvdStations? stations,
+        Func<GvdData, ISet<string>> excludedTracks)
+    {
+        ArgumentNullException.ThrowIfNull(delayReasons);
+        ArgumentNullException.ThrowIfNull(excludedTracks);
+
+        return new SimulationOptions
+        {
+            Seed = seed,
+            TimeFactor = timeFactor,
+            PerTrainRandom = PerTrainRandom,
+            OnTimeProbability = OnTimePercent / 100.0,
+            MeanDelayMinutes = MeanDelayMinutes,
+            TrackChangeProbability = TrackChangePercent / 100.0,
+            DelayReasonProbability = DelayReasonPercent / 100.0,
+            EntryRouteLead = TimeSpan.FromMinutes(EntryRouteLeadMinutes),
+            ExitRouteLead = TimeSpan.FromMinutes(ExitRouteLeadMinutes),
+            SendLineTrack = SendLineTrack,
+            LineTrack = LineTrack,
+            DelayReasons = delayReasons.ToList(),
+            ExcludedTrackKeys = stations is null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : excludedTracks(stations.First),
+            // pri jednej stanici staci ExcludedTrackKeys - tak ich ma aj scenar
+            StationExcludedTrackKeys = stations is { IsMultiple: true }
+                ? stations.ToDictionary(station => station.StationId, excludedTracks)
+                : new Dictionary<int, ISet<string>>()
+        };
+    }
 }

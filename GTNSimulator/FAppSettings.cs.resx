@@ -138,6 +138,12 @@
   <data name="lReason.Text" xml:space="preserve">
     <value>Důvod zpoždění (od 5 min) [%]:</value>
   </data>
+  <data name="cboxPerTrain.Text" xml:space="preserve">
+    <value>Losovat pro každý vlak zvlášť</value>
+  </data>
+  <data name="lPerTrainHint.Text" xml:space="preserve">
+    <value>Přidání nebo zrušení vlaku v grafikonu pak nezmění zpoždění a koleje ostatních vlaků. Více stanic a regresní test losují takto vždy.</value>
+  </data>
   <data name="lEntryLead.Text" xml:space="preserve">
     <value>Vjezdová cesta před příjezdem [min]:</value>
   </data>
@@ -176,5 +182,23 @@
   </data>
   <data name="pMcp.NodeText" xml:space="preserve">
     <value>Agenti (MCP)</value>
+  </data>
+  <data name="gbStationSimulator.Text" xml:space="preserve">
+    <value>Regresní test</value>
+  </data>
+  <data name="lSimUrl.Text" xml:space="preserve">
+    <value>Adresa:</value>
+  </data>
+  <data name="lSimKey.Text" xml:space="preserve">
+    <value>Přístupový klíč:</value>
+  </data>
+  <data name="lSimHint.Text" xml:space="preserve">
+    <value>Pro regresní test přes gtnsim. Klíč vytvořte ve StationSimulatoru pro roli s oprávněním Záznamy a přehrávání, proměnná prostředí STATIONSIMULATOR_KEY má přednost.</value>
+  </data>
+  <data name="optionsNodeStationSimulator.Text" xml:space="preserve">
+    <value>StationSimulator</value>
+  </data>
+  <data name="pStationSimulator.NodeText" xml:space="preserve">
+    <value>StationSimulator</value>
   </data>
 </root>

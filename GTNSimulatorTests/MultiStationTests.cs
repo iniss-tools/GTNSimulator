@@ -143,6 +143,19 @@ public class MultiStationTests
     }
 
     [TestMethod]
+    public void Plan_OneStationPerTrainDrawsLikeFirstStationOfJourney()
+    {
+        var perTrain = Delayed(3);
+        perTrain.PerTrainRandom = true;
+
+        var alone = new DayPlanner(Read("01 Lipovec"), perTrain).Plan(Monday);
+        var all = new DayPlanner(ReadAll(), Delayed(3)).Plan(Monday);
+
+        // 1001 vychadza z A - seed jazdy je rovnaky, ci sa A simuluje sama alebo s dalsimi
+        Assert.AreEqual(Run(all, "1001", A).DepartureDelay, Run(alone, "1001", A).DepartureDelay);
+    }
+
+    [TestMethod]
     public void Plan_NightTrainBelongsToBothDays()
     {
         var stations = ReadAll();

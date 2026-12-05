@@ -5,8 +5,8 @@ using GTNSimulator.Tools;
 namespace GTNSimulator.Simulation;
 
 /// <summary>
-///     Nastavenia simulácie. Všetka náhoda ide cez jediný generátor založený na <see cref="Seed" />, takže
-///     rovnaký seed a rovnaký grafikon dajú vždy rovnaký priebeh dňa.
+///     Nastavenia simulácie. Všetka náhoda vychádza zo <see cref="Seed" />, takže rovnaký seed a rovnaký grafikon dajú
+///     vždy rovnaký priebeh dňa.
 /// </summary>
 public sealed class SimulationOptions
 {
@@ -26,6 +26,14 @@ public sealed class SimulationOptions
     ///     Seed generátora náhody.
     /// </summary>
     public int Seed { get; set; } = 1;
+
+    /// <summary>
+    ///     Losovať pre každý vlak zvlášť - generátorom zo seedu, čísla vlaku a dňa jazdy (<see cref="DayPlanner.TrainSeed" />).
+    ///     Pridanie alebo zrušenie vlaku v grafikone potom nezmení losy ostatných vlakov, čo potrebuje regresný test.
+    ///     Viac staníc losuje po vlakoch vždy; jedna stanica predvolene jedným generátorom v poradí vlakov ako staré
+    ///     scenáre.
+    /// </summary>
+    public bool PerTrainRandom { get; set; }
 
     /// <summary>
     ///     Koľkokrát rýchlejšie než v skutočnosti beží virtuálny čas.

@@ -49,6 +49,13 @@ public sealed record DayScenario
     public int Seed { get; init; }
 
     /// <summary>
+    ///     Losovať pre každý vlak zvlášť (<see cref="SimulationOptions.PerTrainRandom" />). Starý scenár ho nemá - jedna
+    ///     stanica sa vylosuje jedným generátorom ako pri jeho uložení.
+    /// </summary>
+    [JsonPropertyName("perTrainRandom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PerTrainRandom { get; init; }
+
+    /// <summary>
     ///     Pravdepodobnosť príchodu načas v percentách.
     /// </summary>
     [JsonPropertyName("onTimePercent")]
@@ -116,6 +123,7 @@ public sealed record DayScenario
             Day = DateOnly.FromDateTime(day),
             From = TimeOnly.FromDateTime(from),
             Seed = options.Seed,
+            PerTrainRandom = options.PerTrainRandom,
             OnTimePercent = Percent(options.OnTimeProbability),
             MeanDelayMinutes = options.MeanDelayMinutes,
             TrackChangePercent = Percent(options.TrackChangeProbability),
@@ -177,6 +185,7 @@ public sealed record DayScenario
     public SimulationOptions ToOptions(IEnumerable<int> delayReasons, double timeFactor) => new()
     {
         Seed = Seed,
+        PerTrainRandom = PerTrainRandom,
         TimeFactor = timeFactor,
         OnTimeProbability = OnTimePercent / 100.0,
         MeanDelayMinutes = MeanDelayMinutes,

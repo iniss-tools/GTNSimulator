@@ -47,11 +47,7 @@ internal sealed partial class FMain
         LoadStations(GrafikonDir(_gvdDir), true);
     }
 
-    /// <summary>
-    ///     Priečinok grafikonu INISS2 - pri priečinku stanice jeho nadradený, inak priečinok bez zmeny.
-    /// </summary>
-    private static string GrafikonDir(string dir) =>
-        Iniss2GvdReader.IsStationDir(dir) ? Path.GetDirectoryName(Path.GetFullPath(dir))! : dir;
+    private static string GrafikonDir(string dir) => StationResolver.GrafikonDir(dir);
 
     /// <summary>
     ///     Načíta grafikon bez otázok - grafikon INISS2 s naposledy vybranými stanicami.
@@ -87,9 +83,7 @@ internal sealed partial class FMain
                 return false;
 
             project = resolved.Project;
-            stations = Iniss2GvdReader.IsStationDir(resolved.Dirs[0])
-                ? Iniss2GvdReader.ReadMany(resolved.Dirs)
-                : new GvdStations(GvdLightReader.Read(resolved.Dirs[0]));
+            stations = StationResolver.Load(resolved.Dirs);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or InvalidOperationException
                                       or ArgumentException or KeyNotFoundException)
@@ -161,14 +155,14 @@ internal sealed partial class FMain
             throw new FormatException(Texts.F(Resources.Error_Iniss2NoStation, dir));
 
         if (selector is not null && SelectStations(stations, selector, dir) is { Count: > 0 } picked)
-            return Selection(picked);
+            return StationResolver.Selection(picked);
 
         if (stations.Count == 1)
-            return Selection(stations);
+            return StationResolver.Selection(stations);
 
         var remembered = RememberedStations(stations);
-        if (!ask && IsOneGrafikon(stations) && remembered.Count > 0)
-            return Selection(remembered);
+        if (!ask && StationResolver.IsOneGrafikon(stations) && remembered.Count > 0)
+            return StationResolver.Selection(remembered);
 
         // pri zmene vyberu su predvolene stanice, ktore sa prave simuluju
         var loaded = stations.Where(IsLoaded).ToList();
@@ -176,28 +170,16 @@ internal sealed partial class FMain
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Selected is not { Count: > 0 } selected)
             return null;
 
-        Config.Stations.Set(GrafikonOf(selected[0]), selected.Select(station => station.Number));
+        Config.Stations.Set(StationResolver.GrafikonOf(selected[0]), selected.Select(station => station.Number));
         SaveConfig();
 
-        return Selection(selected);
-
-        static (IReadOnlyList<string>, string) Selection(IReadOnlyList<Iniss2Station> selected) =>
-            (selected.Select(station => station.Directory).ToList(), selected.Count == 1 ? selected[0].Directory : GrafikonOf(selected[0]));
+        return StationResolver.Selection(selected);
     }
 
     /// <summary>
     ///     Stanice, ktoré sa naposledy simulovali - výber sa pamätá pre každý grafikon.
     /// </summary>
-    private List<Iniss2Station> RememberedStations(IReadOnlyList<Iniss2Station> stations) =>
-        stations.Where(station => Config.Stations.Get(GrafikonOf(station)).Contains(station.Number)).ToList();
-
-    /// <summary>
-    ///     Stanice patria jednému grafikonu.
-    /// </summary>
-    private static bool IsOneGrafikon(IReadOnlyList<Iniss2Station> stations) =>
-        stations.Select(GrafikonOf).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1;
-
-    private static string GrafikonOf(Iniss2Station station) => Path.GetDirectoryName(Path.GetFullPath(station.Directory))!;
+    private List<Iniss2Station> RememberedStations(IReadOnlyList<Iniss2Station> stations) => Config.Stations.Remembered(stations);
 
     /// <summary>
     ///     Stanice podľa výberu z príkazového riadka alebo scenára. Nenájdené stanice ohlási.
@@ -205,17 +187,9 @@ internal sealed partial class FMain
     /// <returns>Vybrané stanice, prázdny zoznam, ak sa nevybrala žiadna.</returns>
     private IReadOnlyList<Iniss2Station> SelectStations(IReadOnlyList<Iniss2Station> stations, StationSelector selector, string dir)
     {
-        var grafikons = stations.GroupBy(station => station.Group, StringComparer.OrdinalIgnoreCase).ToList();
-        if (grafikons.Count > 1)
-        {
-            ReportStationProblem(Texts.F(Resources.Args_StationGrafikons, dir));
-            return [];
-        }
-
-        var missing = new List<string>();
-        var picked = selector.Select(stations, missing);
-        foreach (var token in missing)
-            ReportStationProblem(Texts.F(Resources.Args_StationMissing, token, grafikons[0].Key));
+        var problems = new List<string>();
+        var picked = StationResolver.Select(stations, selector, dir, problems);
+        problems.ForEach(ReportStationProblem);
 
         return picked;
     }

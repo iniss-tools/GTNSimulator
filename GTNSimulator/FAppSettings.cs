@@ -1,3 +1,4 @@
+using GTNSimulator.Net;
 using GTNSimulator.Properties;
 using GTNSimulator.XML;
 using ToolsCore;
@@ -11,7 +12,8 @@ using ToolsCore.XML;
 namespace GTNSimulator;
 
 /// <summary>
-///     Nastavenia programu - spoločné stránky ToolsCore a stránky Simulácia, Spojenie s INISSom a Agenti (MCP).
+///     Nastavenia programu - spoločné stránky ToolsCore a stránky Simulácia, Spojenie s INISSom, StationSimulator
+///     (regresný beh <c>gtnsim</c>) a Agenti (MCP).
 /// </summary>
 internal sealed partial class FAppSettings : FAppSettingsBase
 {
@@ -59,6 +61,7 @@ internal sealed partial class FAppSettings : FAppSettingsBase
         SetValue(nudMeanDelay, simulation.MeanDelayMinutes);
         SetValue(nudTrackChange, simulation.TrackChangePercent);
         SetValue(nudReason, simulation.DelayReasonPercent);
+        cboxPerTrain.Checked = simulation.PerTrainRandom;
         SetValue(nudEntryLead, simulation.EntryRouteLeadMinutes);
         SetValue(nudExitLead, simulation.ExitRouteLeadMinutes);
         cboxLineTrack.Checked = simulation.SendLineTrack;
@@ -71,6 +74,10 @@ internal sealed partial class FAppSettings : FAppSettingsBase
         cboxWatchGtnLog.Checked = connection.WatchGtnLog;
         tbGtnLog.Text = connection.GtnLog;
         UpdateGtnLogFields();
+
+        tbSimUrl.Text = Config.StationSimulator.WebUrl;
+        tbSimUrl.HintText = StationSimulatorSettings.DefaultWebUrl;
+        tbSimKey.Text = Config.StationSimulator.ApiKey;
 
         mcpPage.LoadSettings(Config.McpServer, _mcp);
     }
@@ -94,6 +101,14 @@ internal sealed partial class FAppSettings : FAppSettingsBase
             return false;
         }
 
+        var simulatorUrl = tbSimUrl.Text.Trim();
+        if (simulatorUrl.Length > 0 && StationSimulatorClient.ParseUrl(simulatorUrl) is null)
+        {
+            ToolsCore.Tools.Utils.ShowWarning(Resources.Settings_SimUrlInvalid);
+            optionsView.ShowPanel(pStationSimulator.Name);
+            return false;
+        }
+
 
         Config.Simulation = Config.Simulation with
         {
@@ -102,6 +117,7 @@ internal sealed partial class FAppSettings : FAppSettingsBase
             MeanDelayMinutes = decimal.ToInt32(nudMeanDelay.Value),
             TrackChangePercent = decimal.ToInt32(nudTrackChange.Value),
             DelayReasonPercent = decimal.ToInt32(nudReason.Value),
+            PerTrainRandom = cboxPerTrain.Checked,
             EntryRouteLeadMinutes = decimal.ToInt32(nudEntryLead.Value),
             ExitRouteLeadMinutes = decimal.ToInt32(nudExitLead.Value),
             SendLineTrack = cboxLineTrack.Checked,
@@ -113,6 +129,11 @@ internal sealed partial class FAppSettings : FAppSettingsBase
             Port = decimal.ToInt32(nudPort.Value),
             WatchGtnLog = cboxWatchGtnLog.Checked,
             GtnLog = tbGtnLog.Text.Trim()
+        };
+        Config.StationSimulator = Config.StationSimulator with
+        {
+            WebUrl = simulatorUrl.Length > 0 ? simulatorUrl : StationSimulatorSettings.DefaultWebUrl,
+            ApiKey = tbSimKey.Text.Trim()
         };
         mcpPage.SaveSettings();
 

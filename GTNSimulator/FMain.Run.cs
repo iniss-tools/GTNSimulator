@@ -179,28 +179,8 @@ internal sealed partial class FMain
 
     #region Plán a beh
 
-    private SimulationOptions ReadOptions()
-    {
-        var settings = Config.Simulation;
-
-        return new SimulationOptions
-        {
-            Seed = _commandLine.Seed ?? settings.Seed,
-            TimeFactor = SelectedSpeed,
-            OnTimeProbability = settings.OnTimePercent / 100.0,
-            MeanDelayMinutes = settings.MeanDelayMinutes,
-            TrackChangeProbability = settings.TrackChangePercent / 100.0,
-            DelayReasonProbability = settings.DelayReasonPercent / 100.0,
-            EntryRouteLead = TimeSpan.FromMinutes(settings.EntryRouteLeadMinutes),
-            ExitRouteLead = TimeSpan.FromMinutes(settings.ExitRouteLeadMinutes),
-            SendLineTrack = settings.SendLineTrack,
-            LineTrack = settings.LineTrack,
-            DelayReasons = UsableReasons().Select(reason => reason.Number).ToList(),
-            ExcludedTrackKeys = _stations is null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : ExcludedTracks(_stations.First),
-            // pri jednej stanici staci ExcludedTrackKeys - tak ich ma aj scenar
-            StationExcludedTrackKeys = IsMultiStation ? _stations!.ToDictionary(station => station.StationId, ExcludedTracks) : new Dictionary<int, ISet<string>>()
-        };
-    }
+    private SimulationOptions ReadOptions() => Config.Simulation.ToOptions(_commandLine.Seed ?? Config.Simulation.Seed, SelectedSpeed,
+        UsableReasons().Select(reason => reason.Number), _stations, ExcludedTracks);
 
     private void PlanDay()
     {

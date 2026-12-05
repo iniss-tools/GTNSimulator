@@ -5,8 +5,8 @@ namespace GTNSimulator.Tools;
 
 /// <summary>
 ///     Argumenty príkazového riadka: priečinok grafikonu a súbor scenára bez prepínača, ďalej
-///     <c>--scenario</c>, <c>--station</c>, <c>--day</c>, <c>--from</c>, <c>--speed</c>, <c>--seed</c>, <c>--host</c>,
-///     <c>--port</c> s hodnotou (<c>--day 2026-10-20</c> alebo <c>--day=2026-10-20</c>) a <c>--connect</c>, <c>--plan</c>,
+///     <c>--scenario</c>, <c>--station</c>, <c>--day</c>, <c>--from</c>, <c>--until</c>, <c>--speed</c>, <c>--seed</c>,
+///     <c>--host</c>, <c>--port</c> s hodnotou (<c>--day 2026-10-20</c> alebo <c>--day=2026-10-20</c>) a <c>--connect</c>, <c>--plan</c>,
 ///     <c>--start</c>, <c>--now</c>, <c>--help</c>. Hodnoty z príkazového riadka platia do zatvorenia programu,
 ///     nastavenia sa nimi nemenia. Chybný argument sa vynechá a ohlási v <see cref="Errors" />.
 /// </summary>
@@ -51,6 +51,11 @@ public sealed class CommandLine
     ///     Čas, od ktorého sa simuluje.
     /// </summary>
     public TimeOnly? From { get; private set; }
+
+    /// <summary>
+    ///     Čas, na ktorom sa simulácia pozastaví - koniec prehrávaného úseku dňa.
+    /// </summary>
+    public TimeOnly? Until { get; private set; }
 
     /// <summary>
     ///     Zrýchlenie času.
@@ -167,11 +172,17 @@ public sealed class CommandLine
             result.Error(Resources.Args_NowConflict, "--now");
         }
 
+        if (result is { Until: { } until, From: { } from } && until <= from)
+        {
+            result.Until = null;
+            result.Error(Resources.Args_UntilBeforeFrom, until, from);
+        }
+
         return result;
     }
 
     private static bool IsValueOption(string name) =>
-        name is "--scenario" or "--station" or "--day" or "--from" or "--speed" or "--seed" or "--host" or "--port";
+        name is "--scenario" or "--station" or "--day" or "--from" or "--until" or "--speed" or "--seed" or "--host" or "--port";
 
     private bool SetFlag(string name)
     {
@@ -212,6 +223,9 @@ public sealed class CommandLine
                 break;
             case "--from" when TimeOnly.TryParseExact(value, TimeFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var from):
                 From = from;
+                break;
+            case "--until" when TimeOnly.TryParseExact(value, TimeFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var until):
+                Until = until;
                 break;
             case "--speed" when TryNumber(value, 1, 600, out var speed):
                 Speed = speed;

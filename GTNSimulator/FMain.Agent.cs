@@ -139,7 +139,7 @@ internal sealed partial class FMain : ISimulatorHost
             return null;
         }
 
-        if (!IsOneGrafikon(found))
+        if (!StationResolver.IsOneGrafikon(found))
         {
             error = "The folder has several timetables: "
                     + string.Join(", ", found.Select(candidate => candidate.Group).Distinct(StringComparer.OrdinalIgnoreCase))

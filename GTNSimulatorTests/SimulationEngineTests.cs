@@ -252,6 +252,68 @@ public class SimulationEngineTests
     }
 
     [TestMethod]
+    public void Until_PausesExactlyThereAfterSendingEarlierEvents()
+    {
+        var options = Options();
+        options.TimeFactor = 600;
+
+        using var engine = NewEngine(options);
+        engine.PlanDay(Day, Day.AddHours(6));
+        var until = Day.AddHours(6).AddMinutes(20);
+        var sent = new List<SimEvent>();
+        using var reached = new ManualResetEventSlim();
+        engine.EventDue += (_, e) => sent.Add(e.SimEvent);
+        engine.UntilReached += (_, _) => reached.Set();
+        engine.Until = until;
+
+        engine.Start();
+        Assert.IsTrue(reached.Wait(TimeSpan.FromSeconds(10)), "beh sa nezastavil");
+
+        Assert.IsFalse(engine.IsRunning);
+        Assert.AreEqual(until, engine.VirtualTime);
+        Assert.IsTrue(sent.TrueForAll(simEvent => simEvent.Time <= until));
+        Assert.AreEqual(engine.Timeline!.Events.Count(simEvent => simEvent.Time > Day.AddHours(6) && simEvent.Time <= until), sent.Count);
+        Assert.IsTrue(engine.NextEvent() is null || engine.NextEvent()!.Time > until);
+    }
+
+    [TestMethod]
+    public void Until_NextStartContinuesWithoutEnd()
+    {
+        var options = Options();
+        options.TimeFactor = 600;
+
+        using var engine = NewEngine(options);
+        engine.PlanDay(Day, Day.AddHours(6));
+        using var reached = new ManualResetEventSlim();
+        engine.UntilReached += (_, _) => reached.Set();
+        engine.Until = Day.AddHours(6).AddMinutes(5);
+
+        engine.Start();
+        Assert.IsTrue(reached.Wait(TimeSpan.FromSeconds(10)));
+        reached.Reset();
+
+        engine.Start();
+        System.Threading.Thread.Sleep(300);
+
+        Assert.IsTrue(engine.IsRunning);
+        Assert.IsGreaterThan(Day.AddHours(6).AddMinutes(5), engine.VirtualTime);
+        Assert.IsFalse(reached.IsSet);
+        engine.Pause();
+    }
+
+    [TestMethod]
+    public void Until_PlanDayClearsIt()
+    {
+        using var engine = NewEngine();
+        engine.PlanDay(Day, Day.AddHours(6));
+        engine.Until = Day.AddHours(7);
+
+        engine.PlanDay(Day, Day.AddHours(6));
+
+        Assert.IsNull(engine.Until);
+    }
+
+    [TestMethod]
     public void Edit_DuringRun_ChangesWhatIsSentAndRaisesPlanChanged()
     {
         using var engine = NewEngine();

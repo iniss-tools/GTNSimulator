@@ -42,19 +42,7 @@ internal sealed partial class FMain
         AppendLog(LogKind.Info, Texts.F(Resources.Log_GtnLogWatching, _gtnLog.Path));
     }
 
-    private GtnLogTail? CreateGtnLog()
-    {
-        var path = Config.Connection.GtnLog.Trim();
-        if (path.Length > 0)
-            return new GtnLogTail(path);
-
-        if (_stations?.Iniss2 is { } iniss2)
-            return new GtnLogTail(() => iniss2.GtnLogFile(DateOnly.FromDateTime(DateTime.Now)));
-
-        path = _gvdDir is null ? "" : GtnLogTail.Find(_gvdDir) ?? "";
-
-        return path.Length == 0 ? null : new GtnLogTail(path);
-    }
+    private GtnLogTail? CreateGtnLog() => GtnLogTail.Create(Config.Connection.GtnLog, _stations, _gvdDir);
 
     private void StopGtnLog() => _gtnLog = null;
 

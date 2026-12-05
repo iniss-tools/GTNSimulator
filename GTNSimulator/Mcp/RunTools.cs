@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text.Json;
 using GTNSimulator.Data;
 using GTNSimulator.Mcp.Results;
@@ -15,6 +16,8 @@ namespace GTNSimulator.Mcp;
 internal static class RunTools
 {
     private const string DiscardDescription = "Discard manual changes of the current plan; without it a plan with changes is kept and the call fails.";
+    private const int MaxWaitSeconds = 120;
+    private static readonly TimeSpan WaitPoll = TimeSpan.FromMilliseconds(250);
 
     [McpServerTool(Name = "open_gvd", Title = "Open timetable", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false,
         UseStructuredContent = true)]
@@ -76,13 +79,15 @@ internal static class RunTools
     [Description("Plans a day of the open timetable: the random model draws delays, tracks and delay reasons of every train run (the same "
                  + "seed, day and settings give the same plan) and the virtual clock is set to 'from'; earlier events are skipped. "
                  + "The simulation is paused - start it with start_simulation. A scenario file (.gtn saved by the user) gives the day, "
-                 + "start, seed and manual changes.")]
+                 + "start, seed and manual changes. With until the run pauses by itself at that time - wait for it with wait_for_time.")]
     public static Task<PlanResult> PlanDay(
         SimulatorAccess simulator,
         [Description("Day to simulate; default = today. Ignored with a scenario.")] DateOnly? day = null,
         [Description("Start of the simulation on that day, e.g. 06:00:00; default 00:00:00. Ignored with a scenario.")] TimeOnly? from = null,
         [Description("Seed of the random model; default from the program settings. Ignored with a scenario.")] int? seed = null,
         [Description("Absolute path of a day scenario file (.gtn).")] string? scenario = null,
+        [Description("Time of the planned day the run pauses at by itself, e.g. 16:00:00 - the end of a replayed section; default no end. "
+                     + "Applies with a scenario too.")] TimeOnly? until = null,
         [Description(DiscardDescription)] bool discardChanges = false) =>
         simulator.WriteAsync(host =>
         {
@@ -114,10 +119,18 @@ internal static class RunTools
                     options.Seed = value;
             }
 
+            // koniec sa overi pred naplanovanim - chybny parameter nesmie zahodit doterajsi plan
+            DateTime? end = until is { } time ? start.Date + time.ToTimeSpan() : null;
+            if (end <= start)
+                throw new McpException(string.Create(CultureInfo.InvariantCulture,
+                    $"plan.until: until {until:HH:mm:ss} must be after the start {start:HH:mm:ss}."));
+
             if (host.Plan(start.Date, start, options, prepare) is { } error)
                 throw new McpException("plan.failed: " + error);
 
-            host.Report(string.Create(CultureInfo.InvariantCulture, $"plan_day {start:yyyy-MM-dd HH:mm} seed {options.Seed}"));
+            McpGuards.Plan(host).Until = end;
+            host.Report(string.Create(CultureInfo.InvariantCulture,
+                $"plan_day {start:yyyy-MM-dd HH:mm} seed {options.Seed}{(end is { } stop ? $" until {stop:HH:mm:ss}" : "")}"));
             return new PlanResult(McpViews.Plan(McpGuards.Plan(host), host.Speed), failures);
         });
 
@@ -217,6 +230,52 @@ internal static class RunTools
             host.Report("set_speed " + applied.ToString(CultureInfo.InvariantCulture));
             return McpViews.Status(host);
         });
+
+    [McpServerTool(Name = "wait_for_time", Title = "Wait for virtual time", ReadOnly = true, Idempotent = true, OpenWorld = false,
+        UseStructuredContent = true)]
+    [Description("Waits until the virtual clock reaches 'time' or the run stops - it pauses at the end of the section (until of plan_day), "
+                 + "the user pauses it or no events are left - and returns the status; after the timeout returns timedOut. Use it instead "
+                 + "of polling get_status while the simulation runs.")]
+    public static async Task<TimeWait> WaitForTime(
+        SimulatorAccess simulator,
+        [Description("Virtual time to wait for, e.g. 2026-12-05T16:00:00; default = until the run pauses or no events are left.")] DateTime? time = null,
+        [Description("Longest wait in seconds, 1-120.")] int timeoutSeconds = 30,
+        CancellationToken cancellation = default)
+    {
+        if (timeoutSeconds is < 1 or > MaxWaitSeconds)
+            throw new McpException($"wait.timeout: The timeout must be 1 to {MaxWaitSeconds} seconds.");
+
+        // stav sa cita na vlakne okna, caka sa mimo neho
+        var timeout = TimeSpan.FromSeconds(timeoutSeconds);
+        var watch = Stopwatch.StartNew();
+        string? outcome;
+        while ((outcome = await simulator.ReadAsync(host => WaitOutcome(McpGuards.Plan(host), time)).ConfigureAwait(false)) is null)
+        {
+            var left = timeout - watch.Elapsed;
+            if (left <= TimeSpan.Zero)
+            {
+                outcome = "timedOut";
+                break;
+            }
+
+            await Task.Delay(left < WaitPoll ? left : WaitPoll, cancellation).ConfigureAwait(false);
+        }
+
+        return new TimeWait(outcome, await simulator.ReadAsync(McpViews.Status).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    ///     Prečo čakanie wait_for_time skončilo, alebo <see langword="null" />, ak sa čaká ďalej.
+    /// </summary>
+    private static string? WaitOutcome(SimulationEngine engine, DateTime? time)
+    {
+        if (time is { } target && engine.VirtualTime >= target)
+            return "reached";
+        if (!engine.IsRunning)
+            return "paused";
+
+        return time is null && engine.NextEvent() is null ? "done" : null;
+    }
 
     /// <summary>
     ///     Plán s ručnými zmenami sa zahodí len výslovne.

@@ -1,3 +1,4 @@
+using GTNSimulator.Data;
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Serialization;
@@ -22,6 +23,18 @@ public sealed class StationSelections : IXmlSerializable
     /// <returns>Čísla staníc, prázdne, ak sa v grafikone ešte nevyberalo.</returns>
     public IReadOnlyList<int> Get(string grafikonDir) =>
         _grafikons.TryGetValue(Key(grafikonDir), out var stations) ? stations.ToList() : [];
+
+    /// <summary>
+    ///     Stanice, ktoré sa naposledy simulovali - výber sa pamätá pre každý grafikon.
+    /// </summary>
+    /// <param name="stations">Stanice nájdené v otváranom priečinku.</param>
+    /// <returns>Zapamätané stanice v poradí nájdených.</returns>
+    public List<Iniss2Station> Remembered(IReadOnlyList<Iniss2Station> stations)
+    {
+        ArgumentNullException.ThrowIfNull(stations);
+
+        return stations.Where(station => Get(StationResolver.GrafikonOf(station)).Contains(station.Number)).ToList();
+    }
 
     /// <summary>
     ///     Zapamätá si vybrané stanice grafikonu.

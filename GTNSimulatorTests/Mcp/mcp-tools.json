@@ -1,6 +1,6 @@
 {
-  "instructions": "GTNSimulator sends INISS the GTN messages about train movements (the interface of the GTN track equipment): 0802 arrival, 0803 departure, 0804 train route, 0805 delay reason and 0806 transfer announcement. INISS is the station information system of Slovak and Czech railways (departure boards and announcements); INISS 3.39 or the INISS2 server (fewer message types, needs the regular time). The simulator opens a timetable (one station, or several stations of an INISS2 timetable), plans a day (a seeded random model draws delays, tracks and delay reasons of every train run) and plays it on a virtual clock, sending each event when its time comes. Start with get_status; get_station gives tracks and delay reasons, list_trains the timetable, list_runs and get_run the planned day with its events and messages. get_messages is the journal of sent messages paired with INISS's result from its GTN.LOG; wait_for_messages waits for new records instead of polling. INISS pairs a message with the train by number and time (about -2 h to +18 h around the timetable) and plays announcements by its own clock - only run_now (today, speed 1) keeps the virtual time equal to it. What the simulator sends and when is documented at https://iniss-tools.fvat.sk/docs/gtnsimulator/spravy/udalosti-a-spravy. Tools that change things act at once like the user in GTNSimulator: open_gvd, connect, plan_day, start_simulation, set_speed, jump_to; plan edits (set_run_delay, add_delay, set_run_track, set_delay_reason, suppress_run, revert_run, send_event_now, close_track) change only what INISS has not received - what it has is corrected by a follow-up message; send_message sends one message outside the plan. Messages reach INISS at once and change its boards and announcements - ask before sending to a live INISS. Nothing is saved. A plan with manual changes is replaced only with discardChanges; when the simulator has a window open a change is refused with simulator.busy.",
-  "instructionsWithoutChanges": "GTNSimulator sends INISS the GTN messages about train movements (the interface of the GTN track equipment): 0802 arrival, 0803 departure, 0804 train route, 0805 delay reason and 0806 transfer announcement. INISS is the station information system of Slovak and Czech railways (departure boards and announcements); INISS 3.39 or the INISS2 server (fewer message types, needs the regular time). The simulator opens a timetable (one station, or several stations of an INISS2 timetable), plans a day (a seeded random model draws delays, tracks and delay reasons of every train run) and plays it on a virtual clock, sending each event when its time comes. Start with get_status; get_station gives tracks and delay reasons, list_trains the timetable, list_runs and get_run the planned day with its events and messages. get_messages is the journal of sent messages paired with INISS's result from its GTN.LOG; wait_for_messages waits for new records instead of polling. INISS pairs a message with the train by number and time (about -2 h to +18 h around the timetable) and plays announcements by its own clock - only run_now (today, speed 1) keeps the virtual time equal to it. What the simulator sends and when is documented at https://iniss-tools.fvat.sk/docs/gtnsimulator/spravy/udalosti-a-spravy. Changes are made by the user in GTNSimulator.",
+  "instructions": "GTNSimulator sends INISS the GTN messages about train movements (the interface of the GTN track equipment): 0802 arrival, 0803 departure, 0804 train route, 0805 delay reason and 0806 transfer announcement. INISS is the station information system of Slovak and Czech railways (departure boards and announcements); INISS 3.39 or the INISS2 server (fewer message types, needs the regular time). The simulator opens a timetable (one station, or several stations of an INISS2 timetable), plans a day (a seeded random model draws delays, tracks and delay reasons of every train run) and plays it on a virtual clock, sending each event when its time comes. Start with get_status; get_station gives tracks and delay reasons, list_trains the timetable, list_runs and get_run the planned day with its events and messages. get_messages is the journal of sent messages paired with INISS's result from its GTN.LOG; wait_for_messages waits for new records and wait_for_time for the virtual clock instead of polling. INISS pairs a message with the train by number and time (about -2 h to +18 h around the timetable) and plays announcements by its own clock - only run_now (today, speed 1) keeps the virtual time equal to it. What the simulator sends and when is documented at https://iniss-tools.fvat.sk/docs/gtnsimulator/spravy/udalosti-a-spravy. Tools that change things act at once like the user in GTNSimulator: open_gvd, connect, plan_day, start_simulation, set_speed, jump_to; plan edits (set_run_delay, add_delay, set_run_track, set_delay_reason, suppress_run, revert_run, send_event_now, close_track) change only what INISS has not received - what it has is corrected by a follow-up message; send_message sends one message outside the plan. Messages reach INISS at once and change its boards and announcements - ask before sending to a live INISS. plan_day with until replays a section of the day - with a StationSimulator recording around it this is the regression test of the boards. Nothing is saved. A plan with manual changes is replaced only with discardChanges; when the simulator has a window open a change is refused with simulator.busy.",
+  "instructionsWithoutChanges": "GTNSimulator sends INISS the GTN messages about train movements (the interface of the GTN track equipment): 0802 arrival, 0803 departure, 0804 train route, 0805 delay reason and 0806 transfer announcement. INISS is the station information system of Slovak and Czech railways (departure boards and announcements); INISS 3.39 or the INISS2 server (fewer message types, needs the regular time). The simulator opens a timetable (one station, or several stations of an INISS2 timetable), plans a day (a seeded random model draws delays, tracks and delay reasons of every train run) and plays it on a virtual clock, sending each event when its time comes. Start with get_status; get_station gives tracks and delay reasons, list_trains the timetable, list_runs and get_run the planned day with its events and messages. get_messages is the journal of sent messages paired with INISS's result from its GTN.LOG; wait_for_messages waits for new records and wait_for_time for the virtual clock instead of polling. INISS pairs a message with the train by number and time (about -2 h to +18 h around the timetable) and plays announcements by its own clock - only run_now (today, speed 1) keeps the virtual time equal to it. What the simulator sends and when is documented at https://iniss-tools.fvat.sk/docs/gtnsimulator/spravy/udalosti-a-spravy. Changes are made by the user in GTNSimulator.",
   "tools": [
     {
       "name": "add_delay",
@@ -357,6 +357,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -432,6 +439,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -637,6 +645,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -712,6 +727,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -1534,6 +1550,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -1609,6 +1632,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -1821,6 +1845,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -1896,6 +1927,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -2493,6 +2525,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -2568,6 +2607,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -2773,6 +2813,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -2848,6 +2895,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -2927,7 +2975,7 @@
     {
       "name": "plan_day",
       "title": "Plan a day",
-      "description": "Plans a day of the open timetable: the random model draws delays, tracks and delay reasons of every train run (the same seed, day and settings give the same plan) and the virtual clock is set to 'from'; earlier events are skipped. The simulation is paused - start it with start_simulation. A scenario file (.gtn saved by the user) gives the day, start, seed and manual changes.",
+      "description": "Plans a day of the open timetable: the random model draws delays, tracks and delay reasons of every train run (the same seed, day and settings give the same plan) and the virtual clock is set to 'from'; earlier events are skipped. The simulation is paused - start it with start_simulation. A scenario file (.gtn saved by the user) gives the day, start, seed and manual changes. With until the run pauses by itself at that time - wait for it with wait_for_time.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2964,6 +3012,14 @@
             ],
             "default": null
           },
+          "until": {
+            "description": "Time of the planned day the run pauses at by itself, e.g. 16:00:00 - the end of a replayed section; default no end. Applies with a scenario too.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
           "discardChanges": {
             "description": "Discard manual changes of the current plan; without it a plan with changes is kept and the call fails.",
             "type": "boolean",
@@ -2993,6 +3049,13 @@
               "running": {
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
+              },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
@@ -3069,6 +3132,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -3540,6 +3604,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -3615,6 +3686,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -5203,6 +5275,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -5278,6 +5357,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -5483,6 +5563,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -5558,6 +5645,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -5763,6 +5851,13 @@
                 "description": "Virtual time runs and events are sent when due.",
                 "type": "boolean"
               },
+              "until": {
+                "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "speed": {
                 "description": "Time factor: virtual seconds per real second.",
                 "type": "integer"
@@ -5838,6 +5933,7 @@
               "plannedFrom",
               "virtualTime",
               "running",
+              "until",
               "speed",
               "seed",
               "runs",
@@ -6389,6 +6485,321 @@
       },
       "annotations": {
         "title": "Wait for messages",
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "wait_for_time",
+      "title": "Wait for virtual time",
+      "description": "Waits until the virtual clock reaches 'time' or the run stops - it pauses at the end of the section (until of plan_day), the user pauses it or no events are left - and returns the status; after the timeout returns timedOut. Use it instead of polling get_status while the simulation runs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "description": "Virtual time to wait for, e.g. 2026-12-05T16:00:00; default = until the run pauses or no events are left.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "timeoutSeconds": {
+            "description": "Longest wait in seconds, 1-120.",
+            "type": "integer",
+            "default": 30
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "description": "Why the wait ended: reached = the virtual time reached 'time', paused = the run is not running (the end of the section set by until, paused or stopped), done = no pending events are left, timedOut = none of these in time.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Simulator status when the wait ended.",
+            "type": "object",
+            "properties": {
+              "gvd": {
+                "description": "Open timetable; null = none is open.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "directory": {
+                    "description": "Folder the simulator opened: INISS 3.39 timetable, INISS2 station or INISS2 timetable group.",
+                    "type": "string"
+                  },
+                  "system": {
+                    "description": "iniss339 = INISS 3.39 (one station); iniss2 = INISS2 server (one or more stations of a timetable group).",
+                    "type": "string"
+                  },
+                  "group": {
+                    "description": "INISS2 timetable group.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "gtnPort": {
+                    "description": "INISS2: GTN port of the server; null = the server has GTN off (INISS 3.39: null).",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "validFrom": {
+                    "description": "First day of the timetable.",
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "validTo": {
+                    "description": "Last day of the timetable.",
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "stations": {
+                    "description": "Simulated stations.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "station": {
+                          "description": "Station number, the station parameter of other tools.",
+                          "type": "integer"
+                        },
+                        "name": {
+                          "description": "Station name (INISS2: station folder).",
+                          "type": "string"
+                        },
+                        "field": {
+                          "description": "Station field of GTN messages (6 characters).",
+                          "type": "string"
+                        },
+                        "trains": {
+                          "description": "Trains in the station timetable.",
+                          "type": "integer"
+                        },
+                        "usableTracks": {
+                          "description": "Tracks a train can be put on.",
+                          "type": "integer"
+                        },
+                        "excludedTracks": {
+                          "description": "Tracks the simulator never assigns (program settings).",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "station",
+                        "name",
+                        "field",
+                        "trains",
+                        "usableTracks",
+                        "excludedTracks"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "directory",
+                  "system",
+                  "group",
+                  "gtnPort",
+                  "validFrom",
+                  "validTo",
+                  "stations"
+                ]
+              },
+              "plan": {
+                "description": "Planned day; null = no day is planned.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "day": {
+                    "description": "Simulated day.",
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "plannedFrom": {
+                    "description": "Start of the simulation; earlier events were skipped.",
+                    "type": "string"
+                  },
+                  "virtualTime": {
+                    "description": "Current virtual time of the simulation.",
+                    "type": "string"
+                  },
+                  "running": {
+                    "description": "Virtual time runs and events are sent when due.",
+                    "type": "boolean"
+                  },
+                  "until": {
+                    "description": "Virtual time the run pauses at by itself - the end of a replayed section; null = no end.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "speed": {
+                    "description": "Time factor: virtual seconds per real second.",
+                    "type": "integer"
+                  },
+                  "seed": {
+                    "description": "Seed of the random model; the same seed, day and settings give the same plan.",
+                    "type": "integer"
+                  },
+                  "runs": {
+                    "description": "Train runs in the plan.",
+                    "type": "integer"
+                  },
+                  "changedRuns": {
+                    "description": "Runs changed by the user or an agent against what the model drew.",
+                    "type": "integer"
+                  },
+                  "eventsDone": {
+                    "description": "Events sent or skipped.",
+                    "type": "integer"
+                  },
+                  "eventsTotal": {
+                    "description": "All events of the day.",
+                    "type": "integer"
+                  },
+                  "next": {
+                    "description": "Next pending event; null = the day is done.",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "time": {
+                        "description": "Virtual time of the event.",
+                        "type": "string"
+                      },
+                      "event": {
+                        "description": "entryRoute, delayReason, arrival, exitRoute or departure.",
+                        "type": "string"
+                      },
+                      "train": {
+                        "description": "Train number.",
+                        "type": "string"
+                      },
+                      "station": {
+                        "description": "Station number.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "event",
+                      "train",
+                      "station"
+                    ]
+                  },
+                  "skippedDuplicates": {
+                    "description": "Train numbers left out of the plan because several timetable records with the number run that day.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "skippedBuses": {
+                    "description": "Buses left out of the plan - INISS does not pair them with GTN messages.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "day",
+                  "plannedFrom",
+                  "virtualTime",
+                  "running",
+                  "until",
+                  "speed",
+                  "seed",
+                  "runs",
+                  "changedRuns",
+                  "eventsDone",
+                  "eventsTotal",
+                  "next",
+                  "skippedDuplicates",
+                  "skippedBuses"
+                ]
+              },
+              "connection": {
+                "type": "object",
+                "properties": {
+                  "connected": {
+                    "description": "TCP connection to INISS is open.",
+                    "type": "boolean"
+                  },
+                  "host": {
+                    "description": "INISS computer.",
+                    "type": "string"
+                  },
+                  "port": {
+                    "description": "GTN port of INISS.",
+                    "type": "integer"
+                  },
+                  "sendToIniss": {
+                    "description": "Due events are sent to INISS; off = they are only written to the simulator log (the user switches it).",
+                    "type": "boolean"
+                  },
+                  "sent": {
+                    "description": "Messages sent since the day was planned.",
+                    "type": "integer"
+                  },
+                  "gtnLog": {
+                    "description": "GTN.LOG of INISS that is watched for INISS's results; null = not watched or not found.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "gtnLogExists": {
+                    "description": "The watched log file exists (INISS writes it after the first message).",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "connected",
+                  "host",
+                  "port",
+                  "sendToIniss",
+                  "sent",
+                  "gtnLog",
+                  "gtnLogExists"
+                ]
+              },
+              "lastMessage": {
+                "description": "Sequence of the last message record - the after parameter of get_messages and wait_for_messages to see only newer ones.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "gvd",
+              "plan",
+              "connection",
+              "lastMessage"
+            ]
+          }
+        },
+        "required": [
+          "outcome",
+          "status"
+        ]
+      },
+      "annotations": {
+        "title": "Wait for virtual time",
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true

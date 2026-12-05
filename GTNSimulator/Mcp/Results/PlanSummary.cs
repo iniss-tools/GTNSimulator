@@ -10,6 +10,7 @@ internal sealed record PlanSummary(
     [property: Description("Start of the simulation; earlier events were skipped.")] DateTime PlannedFrom,
     [property: Description("Current virtual time of the simulation.")] DateTime VirtualTime,
     [property: Description("Virtual time runs and events are sent when due.")] bool Running,
+    [property: Description("Virtual time the run pauses at by itself - the end of a replayed section; null = no end.")] DateTime? Until,
     [property: Description("Time factor: virtual seconds per real second.")] int Speed,
     [property: Description("Seed of the random model; the same seed, day and settings give the same plan.")] int Seed,
     [property: Description("Train runs in the plan.")] int Runs,

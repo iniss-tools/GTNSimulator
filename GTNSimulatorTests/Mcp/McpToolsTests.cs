@@ -193,6 +193,23 @@ public sealed partial class McpToolsTests
         Assert.IsTrue(real.GetProperty("plan").GetProperty("running").GetBoolean());
         await mcp.Call("pause_simulation");
 
+        // usek dna: beh sa sam pozastavi na konci, agent na to pocka
+        StringAssert.Contains(await mcp.Error("plan_day", new() { ["day"] = Day, ["from"] = "10:00:00", ["until"] = "09:00:00" }), "plan.until");
+        Assert.AreEqual(DateTime.Today, host.Engine!.Day, "chybny koniec nezahodil plan dnesoka");
+        var section = await mcp.Call("plan_day", new() { ["day"] = Day, ["from"] = "10:00:00", ["until"] = "10:20:00", ["seed"] = 5 });
+        Assert.AreEqual("2024-01-01T10:20:00", section.GetProperty("plan").GetProperty("until").GetString());
+        await mcp.Call("set_speed", new() { ["speed"] = 600 });
+        await mcp.Call("start_simulation");
+        var end = await mcp.Call("wait_for_time", new() { ["timeoutSeconds"] = 30 });
+        Assert.AreEqual("paused", end.GetProperty("outcome").GetString());
+        Assert.AreEqual("2024-01-01T10:20:00", end.GetProperty("status").GetProperty("plan").GetProperty("virtualTime").GetString());
+        Assert.AreEqual("reached", (await mcp.Call("wait_for_time", new() { ["time"] = "2024-01-01T10:10:00" })).GetProperty("outcome").GetString());
+        await mcp.Call("start_simulation");
+        Assert.AreEqual("timedOut", (await mcp.Call("wait_for_time", new() { ["time"] = "2024-01-02T10:00:00", ["timeoutSeconds"] = 1 }))
+            .GetProperty("outcome").GetString());
+        StringAssert.Contains(await mcp.Error("wait_for_time", new() { ["timeoutSeconds"] = 0 }), "wait.timeout");
+        await mcp.Call("pause_simulation");
+
         // grafikon znova, zaneprazdnene okno, odpojenie
         Assert.AreEqual(JsonValueKind.Null, (await mcp.Call("open_gvd")).GetProperty("plan").ValueKind);
         StringAssert.Contains(await mcp.Error("open_gvd", new() { ["path"] = "relativny" }), "gvd.notFound");

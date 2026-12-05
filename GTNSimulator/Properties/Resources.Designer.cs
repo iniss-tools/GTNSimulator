@@ -2428,10 +2428,13 @@ namespace GTNSimulator.Properties {
         /// <summary>
         ///   Looks up a localized string similar to GTNSimulator [grafikon] [scenár.gtn] [prepínače]
         ///
-        ///grafikon: priečinok grafikonu stanice
-        ///scenár.gtn: scenár dňa, ktorý sa otvorí po grafikone
+        ///grafikon: priečinok grafikonu stanice alebo grafikonu INISS2
+        ///scenár.gtn: scenár dňa, ktorý sa otvorí po grafikone (aj so stanicami scenára)
+        ///--station s: stanice INISS2 namiesto naposledy vybraných, číslo alebo názov priečinka,
+        ///  viac čiarkou alebo opakovaním, all = všetky okrem zastávok
         ///--day dátum: deň simulácie (2026-10-20 alebo 20.10.2026)
         ///--from čas: čas, od ktorého sa simuluje (14:30)
+        ///--until čas: čas, na ktorom sa simulácia pozastaví (16:00)
         ///--speed n: zrýchlenie času (1 až 600)
         ///--seed n: seed náhody namiesto seedu z nastavení
         ///--host adresa: adresa INISSu namiesto adresy z nastavení
@@ -2671,6 +2674,644 @@ namespace GTNSimulator.Properties {
         internal static string Cmd_ResetLayout {
             get {
                 return ResourceManager.GetString("Cmd_ResetLayout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Koniec úseku: pozastavené na {0:dd.MM.yyyy HH:mm:ss}..
+        /// </summary>
+        internal static string Engine_UntilReached {
+            get {
+                return ResourceManager.GetString("Engine_UntilReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator {0} neodpovedá: {1}.
+        /// </summary>
+        internal static string Sim_Offline {
+            get {
+                return ResourceManager.GetString("Sim_Offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Certifikátu StationSimulatora {0} tento počítač nedôveruje..
+        /// </summary>
+        internal static string Sim_Untrusted {
+            get {
+                return ResourceManager.GetString("Sim_Untrusted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator {0} neodpovedal do {1} s..
+        /// </summary>
+        internal static string Sim_Timeout {
+            get {
+                return ResourceManager.GetString("Sim_Timeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator zo siete prijíma len HTTPS, zadaj adresu {0}..
+        /// </summary>
+        internal static string Sim_HttpsRequired {
+            get {
+                return ResourceManager.GetString("Sim_HttpsRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator {0} vyžaduje prihlásenie. Zadajte prístupový kľúč v nastaveniach programu alebo v premennej prostredia {1}..
+        /// </summary>
+        internal static string Sim_KeyMissing {
+            get {
+                return ResourceManager.GetString("Sim_KeyMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator {0} prístupový kľúč odmietol. Skontrolujte kľúč v nastaveniach programu alebo v premennej prostredia {1}..
+        /// </summary>
+        internal static string Sim_KeyRejected {
+            get {
+                return ResourceManager.GetString("Sim_KeyRejected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prístupový kľúč nemá v StationSimulatore {0} potrebné oprávnenie: {1}.
+        /// </summary>
+        internal static string Sim_Forbidden {
+            get {
+                return ResourceManager.GetString("Sim_Forbidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator odmietol požiadavku ({0}): {1}.
+        /// </summary>
+        internal static string Sim_Rejected {
+            get {
+                return ResourceManager.GetString("Sim_Rejected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator {0} vrátil nečitateľnú odpoveď..
+        /// </summary>
+        internal static string Sim_BadResponse {
+            get {
+                return ResourceManager.GetString("Sim_BadResponse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Koniec {0:HH:mm:ss} musí byť po začiatku {1:HH:mm:ss}..
+        /// </summary>
+        internal static string Args_UntilBeforeFrom {
+            get {
+                return ResourceManager.GetString("Args_UntilBeforeFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prepínač {0} patrí oknu programu, beh bez okna ho nepoužíva..
+        /// </summary>
+        internal static string Cli_WindowOnly {
+            get {
+                return ResourceManager.GetString("Cli_WindowOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grafikon {0} má viac staníc a v okne programu ešte nie sú vybrané. Vyberte ich prepínačom --station..
+        /// </summary>
+        internal static string Cli_ChooseStations {
+            get {
+                return ResourceManager.GetString("Cli_ChooseStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Beh sa nepodaril: {0}.
+        /// </summary>
+        internal static string Cli_Failed {
+            get {
+                return ResourceManager.GetString("Cli_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} je nový základ. Ďalší beh s ním porovnáš prepínačom --compare {0}..
+        /// </summary>
+        internal static string Cli_ReportRecorded {
+            get {
+                return ResourceManager.GetString("Cli_ReportRecorded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bez rozdielov oproti záznamu {0}, porovnané tabule: {1}..
+        /// </summary>
+        internal static string Cli_ReportSame {
+            get {
+                return ResourceManager.GetString("Cli_ReportSame", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rozdiely oproti záznamu {0} na tabuliach: {1} z {2}..
+        /// </summary>
+        internal static string Cli_ReportDifferent {
+            get {
+                return ResourceManager.GetString("Cli_ReportDifferent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grafikon aj vylosovaný plán sú rovnaké ako v základe, rozdiely teda spôsobil INISS (skript hlásení alebo nastavenia)..
+        /// </summary>
+        internal static string Cli_PlanSame {
+            get {
+                return ResourceManager.GetString("Cli_PlanSame", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grafikon je rovnaký ako v základe, vylosovaný plán sa však líši (seed, nastavenia modelu, vylúčené koľaje alebo scenár)..
+        /// </summary>
+        internal static string Cli_PlanDiffers {
+            get {
+                return ResourceManager.GetString("Cli_PlanDiffers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grafikon sa od základu zmenil..
+        /// </summary>
+        internal static string Cli_TimetableDiffers {
+            get {
+                return ResourceManager.GetString("Cli_TimetableDiffers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Porovnanie vo webe: {0}.
+        /// </summary>
+        internal static string Cli_ReportUrl {
+            get {
+                return ResourceManager.GetString("Cli_ReportUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1}: {2}.
+        /// </summary>
+        internal static string Cli_ReportBoard {
+            get {
+                return ResourceManager.GetString("Cli_ReportBoard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to iný priebeh.
+        /// </summary>
+        internal static string Cli_BoardDifferent {
+            get {
+                return ResourceManager.GetString("Cli_BoardDifferent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ukazovala len v základe.
+        /// </summary>
+        internal static string Cli_BoardOnlyBaseline {
+            get {
+                return ResourceManager.GetString("Cli_BoardOnlyBaseline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ukazovala len v novom zázname.
+        /// </summary>
+        internal static string Cli_BoardOnlyCurrent {
+            get {
+                return ResourceManager.GetString("Cli_BoardOnlyCurrent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to   {0}  {1}.
+        /// </summary>
+        internal static string Cli_ReportStep {
+            get {
+                return ResourceManager.GetString("Cli_ReportStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to iný text.
+        /// </summary>
+        internal static string Cli_StepChanged {
+            get {
+                return ResourceManager.GetString("Cli_StepChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to chýba.
+        /// </summary>
+        internal static string Cli_StepRemoved {
+            get {
+                return ResourceManager.GetString("Cli_StepRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to navyše.
+        /// </summary>
+        internal static string Cli_StepAdded {
+            get {
+                return ResourceManager.GetString("Cli_StepAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to     pred: {0}.
+        /// </summary>
+        internal static string Cli_ReportBefore {
+            get {
+                return ResourceManager.GetString("Cli_ReportBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to     po:   {0}.
+        /// </summary>
+        internal static string Cli_ReportAfter {
+            get {
+                return ResourceManager.GetString("Cli_ReportAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (prázdna).
+        /// </summary>
+        internal static string Cli_EmptyBoard {
+            get {
+                return ResourceManager.GetString("Cli_EmptyBoard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to   ... a ďalšie rozdiely: {0}.
+        /// </summary>
+        internal static string Cli_ReportMoreSteps {
+            get {
+                return ResourceManager.GetString("Cli_ReportMoreSteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upozornenie: {0}.
+        /// </summary>
+        internal static string Cli_Warning {
+            get {
+                return ResourceManager.GetString("Cli_Warning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to koniec dňa.
+        /// </summary>
+        internal static string Cli_UntilEnd {
+            get {
+                return ResourceManager.GetString("Cli_UntilEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deň {0}, od {1} do {2}, seed {3}, rýchlosť {4}x, nábeh {5} min.
+        /// </summary>
+        internal static string Cli_Parameters {
+            get {
+                return ResourceManager.GetString("Cli_Parameters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adresa StationSimulatora {0} nie je platná adresa HTTP alebo HTTPS..
+        /// </summary>
+        internal static string Cli_BadSimulatorUrl {
+            get {
+                return ResourceManager.GetString("Cli_BadSimulatorUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator {0}: overujem prístup a záznamy..
+        /// </summary>
+        internal static string Cli_Checking {
+            get {
+                return ResourceManager.GetString("Cli_Checking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to V StationSimulatore už beží záznam {0}. Zastavte ho a spustite beh znova..
+        /// </summary>
+        internal static string Cli_RecorderBusy {
+            get {
+                return ResourceManager.GetString("Cli_RecorderBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to StationSimulator prehráva záznam {0}, tabule by ukazovali jeho obsah. Zastavte prehrávanie a spustite beh znova..
+        /// </summary>
+        internal static string Cli_ReplayBusy {
+            get {
+                return ResourceManager.GetString("Cli_ReplayBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} v StationSimulatore nie je..
+        /// </summary>
+        internal static string Cli_BaselineMissing {
+            get {
+                return ResourceManager.GetString("Cli_BaselineMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} nevznikol regresným behom, parametre z neho nemožno doplniť..
+        /// </summary>
+        internal static string Cli_BaselineNoNote {
+            get {
+                return ResourceManager.GetString("Cli_BaselineNoNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scenár {0} sa nedá načítať: {1}.
+        /// </summary>
+        internal static string Cli_ScenarioFailed {
+            get {
+                return ResourceManager.GetString("Cli_ScenarioFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zadajte priečinok grafikonu alebo základný záznam z regresného behu (--compare)..
+        /// </summary>
+        internal static string Cli_NoGvd {
+            get {
+                return ResourceManager.GetString("Cli_NoGvd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parametre sa líšia od základu {0}: {1}.
+        /// </summary>
+        internal static string Cli_DiffersFromBaseline {
+            get {
+                return ResourceManager.GetString("Cli_DiffersFromBaseline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pri rýchlosti {0}x sedia tabule a hlásenia vyvolané správami, automatika INISSu sa však riadi jeho hodinami. Overí ju len beh 1x..
+        /// </summary>
+        internal static string Cli_SpeedWarning {
+            get {
+                return ResourceManager.GetString("Cli_SpeedWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grafikon {0}: {1}.
+        /// </summary>
+        internal static string Cli_Loaded {
+            get {
+                return ResourceManager.GetString("Cli_Loaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zmeny zo scenára, ktoré sa nedali použiť: {0}.
+        /// </summary>
+        internal static string Cli_ScenarioChangesFailed {
+            get {
+                return ResourceManager.GetString("Cli_ScenarioChangesFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to V deň {0:d} v zvolených staniciach nejde žiaden vlak..
+        /// </summary>
+        internal static string Cli_NoTrains {
+            get {
+                return ResourceManager.GetString("Cli_NoTrains", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nábeh od {0:HH:mm:ss} do {1:HH:mm:ss}, záznam ešte nebeží..
+        /// </summary>
+        internal static string Cli_Warmup {
+            get {
+                return ResourceManager.GetString("Cli_Warmup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} beží..
+        /// </summary>
+        internal static string Cli_RecordingStarted {
+            get {
+                return ResourceManager.GetString("Cli_RecordingStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Koniec úseku, čakám {0} s, kým INISS dopíše tabule..
+        /// </summary>
+        internal static string Cli_Settling {
+            get {
+                return ResourceManager.GetString("Cli_Settling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} zastavený..
+        /// </summary>
+        internal static string Cli_RecordingStopped {
+            get {
+                return ResourceManager.GetString("Cli_RecordingStopped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} zastavený predčasne, nie je úplný..
+        /// </summary>
+        internal static string Cli_RecordingAborted {
+            get {
+                return ResourceManager.GetString("Cli_RecordingAborted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} je prázdny, INISS počas behu tabuliam nič neposlal. Skontrolujte, či má tabule nasmerované na StationSimulator..
+        /// </summary>
+        internal static string Cli_RecordingEmpty {
+            get {
+                return ResourceManager.GetString("Cli_RecordingEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Porovnávam so záznamom {0}..
+        /// </summary>
+        internal static string Cli_Comparing {
+            get {
+                return ResourceManager.GetString("Cli_Comparing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Správu sa nepodarilo odoslať, spojenie s INISSom sa prerušilo: {0}.
+        /// </summary>
+        internal static string Cli_SendFailed {
+            get {
+                return ResourceManager.GetString("Cli_SendFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:HH:mm:ss}  udalosti {1}/{2}, odoslané {3}.
+        /// </summary>
+        internal static string Cli_Progress {
+            get {
+                return ResourceManager.GetString("Cli_Progress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Beh prerušený..
+        /// </summary>
+        internal static string Cli_Cancelled {
+            get {
+                return ResourceManager.GetString("Cli_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Výsledok sa nepodarilo zapísať do {0}: {1}.
+        /// </summary>
+        internal static string Cli_ReportFailed {
+            get {
+                return ResourceManager.GetString("Cli_ReportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Záznam {0} sa nepodarilo zastaviť: {1}.
+        /// </summary>
+        internal static string Cli_StopFailed {
+            get {
+                return ResourceManager.GetString("Cli_StopFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Výsledok zapísaný do {0}..
+        /// </summary>
+        internal static string Cli_ReportSaved {
+            get {
+                return ResourceManager.GetString("Cli_ReportSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Regresný test GTNSimulatora bez okna: prehrá úsek dňa do INISSu, v StationSimulatore nahrá, čo ukazovali tabule,
+        ///a porovná to so starším záznamom.
+        ///
+        ///gtnsim [grafikon] [scenár.gtn] [prepínače]
+        ///
+        ///grafikon: priečinok grafikonu stanice alebo grafikonu INISS2 (pri --compare aj z poznámky základu)
+        ///scenár.gtn: scenár dňa s ručnými zmenami
+        ///--station s: stanice INISS2 namiesto naposledy vybraných, číslo alebo názov priečinka,
+        ///  viac čiarkou alebo opakovaným, all = všetky okrem zastávok
+        ///--day dátum: deň simulácie (2026-10-20 alebo 20.10.2026), predvolene dnes
+        ///--from čas: začiatok záznamu (14:30), predvolene začiatok dňa
+        ///--until čas: koniec úseku (16:00), predvolene posledná udalosť dňa
+        ///--warmup n: nábeh pred záznamom v minútach (0 až 240, predvolene 30)
+        ///--settle n: čakanie po konci úseku v sekundách (0 až 600, predvolene 10)
+        ///--speed n: zrýchlenie času (1 až 600, predvolene 1)
+        ///--seed n: seed náhody namiesto seedu z nastavení
+        ///--host adresa, --port n: INISS namiesto adresy z nastavení
+        ///--record adresa: StationSimulator namiesto adresy z nastavení (http://localhost:5470)
+        ///--compare záznam: porovnať so záznamom, chýbajúce parametre sa doplnia z neho
+        ///--report súbor: výsledok do súboru, .json ako JSON, inak text
+        ///
+        ///Prístupový kľúč StationSimulatora je v nastaveniach GTNSimulatora alebo v premennej STATIONSIMULATOR_KEY.
+        ///Návratový kód: 0 bez rozdielov alebo nový základ, 1 rozdiely na tabuliach, 2 chyba..
+        /// </summary>
+        internal static string Cli_Help {
+            get {
+                return ResourceManager.GetString("Cli_Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chybné argumenty príkazového riadka:
+        ///
+        ///{0}
+        ///
+        ///Pomoc: gtnsim --help.
+        /// </summary>
+        internal static string Cli_ArgsErrors {
+            get {
+                return ResourceManager.GetString("Cli_ArgsErrors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adresa StationSimulatora musí byť adresa HTTP alebo HTTPS, napríklad http://localhost:5470..
+        /// </summary>
+        internal static string Settings_SimUrlInvalid {
+            get {
+                return ResourceManager.GetString("Settings_SimUrlInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simulácia sa pozastaví na {0:dd.MM.yyyy HH:mm:ss}..
+        /// </summary>
+        internal static string Log_UntilSet {
+            get {
+                return ResourceManager.GetString("Log_UntilSet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Koniec úseku {0:HH:mm:ss} už uplynul, simulácia sa sama nepozastaví..
+        /// </summary>
+        internal static string Args_UntilPassed {
+            get {
+                return ResourceManager.GetString("Args_UntilPassed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Koniec úseku {0:HH:mm:ss} sa nepoužil, deň nie je naplánovaný. Pridajte --plan alebo --start..
+        /// </summary>
+        internal static string Args_UntilNoPlan {
+            get {
+                return ResourceManager.GetString("Args_UntilNoPlan", resourceCulture);
             }
         }
     }

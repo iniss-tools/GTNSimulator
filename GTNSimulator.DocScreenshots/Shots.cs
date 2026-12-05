@@ -34,6 +34,7 @@ internal sealed class Shots(Program.Options options, string theme, List<string> 
                      ("nastavenia-programu", "pGeneral"),
                      ("simulacia", "pSimulation"),
                      ("spojenie", "pConnection"),
+                     ("stationsimulator", "pStationSimulator"),
                      ("agenti", "pMcp"),
                      ("vzhlad", "pAppearance"),
                      ("klavesove-skratky", "pShortcuts"),

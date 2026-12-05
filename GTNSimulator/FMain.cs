@@ -435,8 +435,33 @@ internal sealed partial class FMain : ExForm
             PlanDay();
         }
 
+        if (args.Until is { } until)
+            SetUntil(until);
+
         if (args.Start && _engine is { IsRunning: false })
             StartRun();
+    }
+
+    /// <summary>
+    ///     Koniec úseku z príkazového riadka - beh sa na ňom pozastaví. Platí len pre deň naplánovaný príkazovým riadkom.
+    /// </summary>
+    private void SetUntil(TimeOnly until)
+    {
+        if (_engine?.Timeline is null)
+        {
+            AppendLog(LogKind.Warning, Texts.F(Resources.Args_UntilNoPlan, until));
+            return;
+        }
+
+        var time = _engine.Day.Date + until.ToTimeSpan();
+        if (time <= _engine.VirtualTime)
+        {
+            AppendLog(LogKind.Warning, Texts.F(Resources.Args_UntilPassed, until));
+            return;
+        }
+
+        _engine.Until = time;
+        AppendLog(LogKind.Info, Texts.F(Resources.Log_UntilSet, time));
     }
 
     private void FMain_FormClosing(object? sender, FormClosingEventArgs e)

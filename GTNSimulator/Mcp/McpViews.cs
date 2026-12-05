@@ -41,7 +41,7 @@ internal static class McpViews
         var (done, total) = engine.Progress();
         var next = engine.NextEvent();
 
-        return new PlanSummary(DateOnly.FromDateTime(engine.Day), engine.PlannedFrom, engine.VirtualTime, engine.IsRunning, speed, engine.Options.Seed,
+        return new PlanSummary(DateOnly.FromDateTime(engine.Day), engine.PlannedFrom, engine.VirtualTime, engine.IsRunning, engine.Until, speed, engine.Options.Seed,
             runs.Count, runs.Count(run => run.IsChanged), done, total,
             next is null ? null : new NextEvent(next.Time, McpText.Of(next.Kind), next.Run.Train.Number, next.Run.Station.StationId),
             engine.SkippedDuplicates.Select(skipped => skipped.Train.Number).Distinct().ToList(),

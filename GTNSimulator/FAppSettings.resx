@@ -576,6 +576,75 @@
   <data name="&gt;&gt;nudReason.ZOrder" xml:space="preserve">
     <value>9</value>
   </data>
+  <data name="cboxPerTrain.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="cboxPerTrain.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="cboxPerTrain.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 133</value>
+  </data>
+  <data name="cboxPerTrain.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 6, 3, 3</value>
+  </data>
+  <data name="cboxPerTrain.Size" type="System.Drawing.Size, System.Drawing">
+    <value>180, 17</value>
+  </data>
+  <data name="cboxPerTrain.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="cboxPerTrain.Text" xml:space="preserve">
+    <value>Losovať pre každý vlak zvlášť</value>
+  </data>
+  <data name="&gt;&gt;cboxPerTrain.Name" xml:space="preserve">
+    <value>cboxPerTrain</value>
+  </data>
+  <data name="&gt;&gt;cboxPerTrain.Type" xml:space="preserve">
+    <value>ExControls.ExCheckBox, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;cboxPerTrain.Parent" xml:space="preserve">
+    <value>tlpModel</value>
+  </data>
+  <data name="&gt;&gt;cboxPerTrain.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="lPerTrainHint.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lPerTrainHint.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="lPerTrainHint.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 156</value>
+  </data>
+  <data name="lPerTrainHint.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>560, 0</value>
+  </data>
+  <data name="lPerTrainHint.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="lPerTrainHint.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 13</value>
+  </data>
+  <data name="lPerTrainHint.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="lPerTrainHint.Text" xml:space="preserve">
+    <value>Pridanie alebo zrušenie vlaku v grafikone potom nezmení meškania a koľaje ostatných vlakov. Viac staníc a regresný test losujú takto vždy.</value>
+  </data>
+  <data name="&gt;&gt;lPerTrainHint.Name" xml:space="preserve">
+    <value>lPerTrainHint</value>
+  </data>
+  <data name="&gt;&gt;lPerTrainHint.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lPerTrainHint.Parent" xml:space="preserve">
+    <value>tlpModel</value>
+  </data>
+  <data name="&gt;&gt;lPerTrainHint.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
   <data name="lEntryLead.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
@@ -1250,6 +1319,147 @@
   </data>
   <data name="&gt;&gt;mcpPage.ZOrder" xml:space="preserve">
     <value>0</value>
+  </data>
+  <data name="ppStationSimulator.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ppStationSimulator.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="ppStationSimulator.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="ppStationSimulator.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>6, 6, 6, 6</value>
+  </data>
+  <data name="ppStationSimulator.Size" type="System.Drawing.Size, System.Drawing">
+    <value>600, 440</value>
+  </data>
+  <data name="ppStationSimulator.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="gbStationSimulator.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="gbStationSimulator.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="gbStationSimulator.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
+  </data>
+  <data name="gbStationSimulator.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 6</value>
+  </data>
+  <data name="gbStationSimulator.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>8, 4, 8, 8</value>
+  </data>
+  <data name="gbStationSimulator.Size" type="System.Drawing.Size, System.Drawing">
+    <value>588, 100</value>
+  </data>
+  <data name="gbStationSimulator.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="gbStationSimulator.Text" xml:space="preserve">
+    <value>Regresný test</value>
+  </data>
+  <data name="tlpStationSimulator.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="tlpStationSimulator.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
+  </data>
+  <data name="tlpStationSimulator.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 17</value>
+  </data>
+  <data name="tlpStationSimulator.Size" type="System.Drawing.Size, System.Drawing">
+    <value>572, 80</value>
+  </data>
+  <data name="tlpStationSimulator.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="lSimUrl.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lSimUrl.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="lSimUrl.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 6</value>
+  </data>
+  <data name="lSimUrl.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 13</value>
+  </data>
+  <data name="lSimUrl.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="lSimUrl.Text" xml:space="preserve">
+    <value>Adresa:</value>
+  </data>
+  <data name="tbSimUrl.Location" type="System.Drawing.Point, System.Drawing">
+    <value>110, 3</value>
+  </data>
+  <data name="tbSimUrl.Size" type="System.Drawing.Size, System.Drawing">
+    <value>260, 20</value>
+  </data>
+  <data name="tbSimUrl.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="lSimKey.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lSimKey.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="lSimKey.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 32</value>
+  </data>
+  <data name="lSimKey.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 13</value>
+  </data>
+  <data name="lSimKey.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="lSimKey.Text" xml:space="preserve">
+    <value>Prístupový kľúč:</value>
+  </data>
+  <data name="tbSimKey.Location" type="System.Drawing.Point, System.Drawing">
+    <value>110, 29</value>
+  </data>
+  <data name="tbSimKey.Size" type="System.Drawing.Size, System.Drawing">
+    <value>260, 20</value>
+  </data>
+  <data name="tbSimKey.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="lSimHint.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lSimHint.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="lSimHint.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 58</value>
+  </data>
+  <data name="lSimHint.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 13</value>
+  </data>
+  <data name="lSimHint.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="lSimHint.MaximumSize" type="System.Drawing.Size, System.Drawing">
+    <value>560, 0</value>
+  </data>
+  <data name="lSimHint.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 6, 3, 3</value>
+  </data>
+  <data name="lSimHint.Text" xml:space="preserve">
+    <value>Pre regresný test cez gtnsim. Kľúč vytvorte v StationSimulatore pre rolu s oprávnením Záznamy a prehrávanie, premenná prostredia STATIONSIMULATOR_KEY má prednosť.</value>
+  </data>
+  <data name="optionsNodeStationSimulator.Text" xml:space="preserve">
+    <value>StationSimulator</value>
+  </data>
+  <data name="pStationSimulator.NodeText" xml:space="preserve">
+    <value>StationSimulator</value>
   </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
