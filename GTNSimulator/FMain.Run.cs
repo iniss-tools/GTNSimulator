@@ -1,5 +1,6 @@
 using ExControls;
 using GTNSimulator.Gtn;
+using GTNSimulator.Monitor;
 using GTNSimulator.Net;
 using GTNSimulator.Properties;
 using GTNSimulator.Simulation;
@@ -84,11 +85,18 @@ internal sealed partial class FMain
 
     private void SetSpeed(int speed)
     {
+        UseSpeed(speed);
+        Config.Simulation.Speed = SelectedSpeed;
+    }
+
+    /// <summary>
+    ///     Zrýchlenie len pre tento beh - z príkazového riadka a od agenta MCP; rýchlosť v nastaveniach sa nemení.
+    /// </summary>
+    private void UseSpeed(int speed)
+    {
         _speedUpdating = true;
         SelectSpeed(speed);
         _speedUpdating = false;
-
-        Config.Simulation.Speed = SelectedSpeed;
         _engine?.SetTimeFactor(SelectedSpeed);
     }
 
@@ -99,17 +107,25 @@ internal sealed partial class FMain
     private void ToggleConnection()
     {
         if (_client is { IsConnected: true })
-        {
-            Log.Information("Spojenie s INISS {Host}:{Port} zatvorene", _client.Host, _client.Port);
-            _client.Dispose();
-            _client = null;
-            AppendLog(LogKind.Info, Resources.Log_Disconnected);
-            UpdateConnectionLabel();
-            return;
-        }
+            Disconnect();
+        else
+            Connect();
+    }
 
-        var host = (_commandLine.Host ?? Config.Connection.Host).Trim();
-        var port = _commandLine.Port ?? _stations?.Iniss2?.GtnPort ?? Config.Connection.Port;
+    /// <summary>
+    ///     Kam sa simulátor pripojí - z príkazového riadka, servera INISS2 alebo nastavení.
+    /// </summary>
+    private (string Host, int Port) ConnectionTarget() =>
+        ((_commandLine.Host ?? Config.Connection.Host).Trim(), _commandLine.Port ?? _stations?.Iniss2?.GtnPort ?? Config.Connection.Port);
+
+    /// <summary>
+    ///     Pripojí sa k INISSu.
+    /// </summary>
+    /// <returns>Chyba pripojenia, alebo <see langword="null" />.</returns>
+    private string? Connect()
+    {
+        var (host, port) = ConnectionTarget();
+        string? error = null;
 
         try
         {
@@ -122,10 +138,24 @@ internal sealed partial class FMain
         catch (Exception e) when (e is System.Net.Sockets.SocketException or IOException or ArgumentException)
         {
             _client = null;
+            error = e.Message;
             Log.Warning(e, "Pripojenie k INISS {Host}:{Port} zlyhalo", host, port);
             AppendLog(LogKind.Error, Texts.F(Resources.Log_ConnectFailed, host, port, e.Message));
         }
 
+        UpdateConnectionLabel();
+        return error;
+    }
+
+    private void Disconnect()
+    {
+        if (_client is null)
+            return;
+
+        Log.Information("Spojenie s INISS {Host}:{Port} zatvorene", _client.Host, _client.Port);
+        _client.Dispose();
+        _client = null;
+        AppendLog(LogKind.Info, Resources.Log_Disconnected);
         UpdateConnectionLabel();
     }
 
@@ -188,12 +218,12 @@ internal sealed partial class FMain
     /// <param name="from">Od kedy - skoršie udalosti sa preskočia.</param>
     /// <param name="options">Nastavenia simulácie, predvolene z nastavení programu.</param>
     /// <param name="prepare">Zmeny jázd pred začiatkom - viď <see cref="SimulationEngine.PlanDay" />.</param>
-    /// <returns><see langword="true" />, ak sa plánovanie podarilo.</returns>
-    private bool Plan(DateTime day, DateTime from, SimulationOptions? options = null,
+    /// <returns>Chyba plánovania, alebo <see langword="null" />, ak sa plánovanie podarilo.</returns>
+    private string? Plan(DateTime day, DateTime from, SimulationOptions? options = null,
         Action<IReadOnlyList<TrainRun>, PlanEditContext>? prepare = null)
     {
         if (_stations is null)
-            return false;
+            return Resources.Main_StatusNoGvd;
 
         try
         {
@@ -213,7 +243,7 @@ internal sealed partial class FMain
             DisposeEngine();
             Log.Error(e, "Naplanovanie dna {Day:yyyy-MM-dd} od {From:HH:mm} zlyhalo", day, from);
             AppendLog(LogKind.Error, Texts.F(Resources.Log_PlanFailed, e.Message));
-            return false;
+            return e.Message;
         }
         finally
         {
@@ -222,7 +252,7 @@ internal sealed partial class FMain
             UpdateCommandStates();
         }
 
-        return true;
+        return null;
     }
 
     private void StartRun()
@@ -257,10 +287,16 @@ internal sealed partial class FMain
 
     private void JumpRun()
     {
+        if (_engine?.Timeline is not null)
+            JumpRun(_engine.Day + dtpFrom.Value.TimeOfDay);
+    }
+
+    private void JumpRun(DateTime time)
+    {
         if (_engine?.Timeline is null)
             return;
 
-        _engine.JumpTo(_engine.Day + dtpFrom.Value.TimeOfDay);
+        _engine.JumpTo(time);
         RefreshAllRows();
         UpdateClock();
         UpdateStatus();
@@ -290,7 +326,7 @@ internal sealed partial class FMain
 
             RefreshAllRows();
         }
-        else if (!ConfirmDiscardChanges() || !Plan(now.Date, now))
+        else if (!ConfirmDiscardChanges() || Plan(now.Date, now) is not null)
         {
             return;
         }
@@ -414,19 +450,30 @@ internal sealed partial class FMain
         if (send)
         {
             if (client is null)
+            {
                 error = Resources.Log_NoConnection;
+                _journal.AddEvent(JournalKind.Failed, e.SimEvent, wire, NotConnected);
+            }
             else
+            {
                 try
                 {
                     client.Send(e.Message);
                     Interlocked.Increment(ref _sentCount);
+                    _journal.AddEvent(JournalKind.Sent, e.SimEvent, wire);
                 }
                 catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or ObjectDisposedException
                                                or InvalidOperationException)
                 {
                     Log.Warning(ex, "Spravu {Message} sa nepodarilo odoslat", e.Message);
                     error = ex.Message;
+                    _journal.AddEvent(JournalKind.Failed, e.SimEvent, wire, ex.Message);
                 }
+            }
+        }
+        else
+        {
+            _journal.AddEvent(JournalKind.Logged, e.SimEvent, wire);
         }
 
         RunOnUi(() =>
@@ -462,29 +509,33 @@ internal sealed partial class FMain
     ///     Odošle správu mimo plánu - hlásenie o prestupe alebo ručnú správu.
     /// </summary>
     /// <param name="text">Text správy.</param>
-    /// <returns><see langword="true" />, ak správa odišla.</returns>
-    private bool SendRaw(string text)
+    /// <returns>Prečo správa neodišla, alebo <see langword="null" />, ak odišla.</returns>
+    private string? SendRaw(string text)
     {
+        var station = StationOfMessage(text);
         if (_client is null)
         {
             AppendLog(LogKind.Error, Resources.Log_NoConnection);
-            return false;
+            _journal.AddManual(text, station, NotConnected);
+            return NotConnected;
         }
 
         try
         {
             _client.SendRaw(text);
             Interlocked.Increment(ref _sentCount);
+            _journal.AddManual(text, station);
             AppendLog(LogKind.Sent, $"\"{text}\"");
             UpdateStatus();
-            return true;
+            return null;
         }
         catch (Exception e) when (e is IOException or System.Net.Sockets.SocketException or ObjectDisposedException
                                       or InvalidOperationException)
         {
             Log.Warning(e, "Rucnu spravu {Message} sa nepodarilo odoslat", text);
             AppendLog(LogKind.Error, Texts.F(Resources.Log_SendFailed, e.Message));
-            return false;
+            _journal.AddManual(text, station, e.Message);
+            return e.Message;
         }
     }
 

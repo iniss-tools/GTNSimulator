@@ -4,28 +4,36 @@ using ToolsCore;
 using ToolsCore.Commands;
 using ToolsCore.Forms;
 using ToolsCore.Iniss.Tools;
+using ToolsCore.Mcp;
 using ToolsCore.Tools;
 using ToolsCore.XML;
 
 namespace GTNSimulator;
 
 /// <summary>
-///     Nastavenia programu - spoločné stránky ToolsCore a stránky Simulácia a Spojenie s INISSom.
+///     Nastavenia programu - spoločné stránky ToolsCore a stránky Simulácia, Spojenie s INISSom a Agenti (MCP).
 /// </summary>
 internal sealed partial class FAppSettings : FAppSettingsBase
 {
     private readonly AppSession<GTNSimulatorConfig, GTNSimulatorStyle> _session;
+    private readonly IMcpServerStatus? _mcp;
 
     /// <summary>
     ///     Vytvorí okno nad kópiou nastavení - do programu sa prenesú až po uložení.
     /// </summary>
     /// <param name="session">Nastavenia programu.</param>
     /// <param name="commands">Príkazy hlavného okna - strom skratiek podľa jeho ponuky; null = podľa katalógu.</param>
-    public FAppSettings(AppSession<GTNSimulatorConfig, GTNSimulatorStyle> session, IEnumerable<AppCommand>? commands = null)
+    /// <param name="mcp">Bežiaci server MCP - jeho stav sa ukáže na stránke Agenti; null = bez stavu (harness snímok).</param>
+    public FAppSettings(AppSession<GTNSimulatorConfig, GTNSimulatorStyle> session, IEnumerable<AppCommand>? commands = null,
+        IMcpServerStatus? mcp = null)
         : base(session.Config, new Styles<GTNSimulatorStyle>(session.Styles), session.UsingStyle)
     {
         _session = session;
+        _mcp = mcp;
         InitializeComponent();
+        mcpPage.HintText = Resources.Settings_McpHint;
+        mcpPage.WritesText = Resources.Settings_McpWrites;
+        mcpPage.WritesHintText = Resources.Settings_McpWritesHint;
 
         SetCommands(GtnSimCommands.All, commands);
     }
@@ -63,6 +71,8 @@ internal sealed partial class FAppSettings : FAppSettingsBase
         cboxWatchGtnLog.Checked = connection.WatchGtnLog;
         tbGtnLog.Text = connection.GtnLog;
         UpdateGtnLogFields();
+
+        mcpPage.LoadSettings(Config.McpServer, _mcp);
     }
 
     private static void SetValue(NumericUpDown box, int value) => box.Value = Math.Clamp(value, (int)box.Minimum, (int)box.Maximum);
@@ -104,6 +114,7 @@ internal sealed partial class FAppSettings : FAppSettingsBase
             WatchGtnLog = cboxWatchGtnLog.Checked,
             GtnLog = tbGtnLog.Text.Trim()
         };
+        mcpPage.SaveSettings();
 
         return base.OnSaving();
     }

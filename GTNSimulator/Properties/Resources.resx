@@ -58,6 +58,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Log_Agent" xml:space="preserve">
+    <value>Agent: {0}</value>
+  </data>
   <data name="Main_ReasonCountOne" xml:space="preserve">
     <value>1 dôvod meškania</value>
   </data>
@@ -114,6 +117,15 @@
   </data>
   <data name="Grid_Name" xml:space="preserve">
     <value>Názov</value>
+  </data>
+  <data name="Settings_McpHint" xml:space="preserve">
+    <value>Agent alebo iný nástroj s podporou MCP, napríklad Claude Code alebo chat vo VS Code, sa pripojí k simulátoru a číta plán dňa, odoslané správy a odpovede INISSu. Server beží len na tomto počítači a vyžaduje prístupový kľúč.</value>
+  </data>
+  <data name="Settings_McpWrites" xml:space="preserve">
+    <value>Povoliť ovládanie simulátora cez agenta</value>
+  </data>
+  <data name="Settings_McpWritesHint" xml:space="preserve">
+    <value>Agent smie plánovať deň, spúšťať simuláciu, meniť plán a posielať správy INISSu. Nastavenia ani scenáre neukladá.</value>
   </data>
   <data name="Source_Timetable" xml:space="preserve">
     <value>grafikon</value>

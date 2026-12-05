@@ -29,6 +29,12 @@
 		<ProjectReference Include="..\..\GVDEditor\GVDEditor\GVDEditor.csproj" />
 		<ProjectReference Include="..\..\ToolsCore\ToolsCore\ToolsCore.csproj" />
 		<ProjectReference Include="..\..\ToolsCore\ToolsCore.Iniss2\ToolsCore.Iniss2.csproj" />
+		<!-- server MCP pre agentov v procese simulatora (ASP.NET Core, ModelContextProtocol) a stranka nastaveni -->
+		<ProjectReference Include="..\..\ToolsCore\ToolsCore.Mcp\ToolsCore.Mcp.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<!-- testy nastrojov MCP volaju interne nastroje, pristup k simulatoru a server -->
+		<InternalsVisibleTo Include="GTNSimulatorTests" />
 	</ItemGroup>
 	<!-- spolocne vlastnosti vydavanych programov: vyrobca, verzia a index aktualizacii z vydania -->
 	<Import Project="..\..\ToolsCore\Build\AppRelease.props" />

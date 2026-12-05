@@ -171,4 +171,10 @@
   <data name="lGtnLogHint.Text" xml:space="preserve">
     <value>Prázdné = najít v instalaci INISSu, ke které patří grafikon. INISS píše log jen se zapnutým Loging\GTNLogOn v registru.</value>
   </data>
+  <data name="optionsNodeMcp.Text" xml:space="preserve">
+    <value>Agenti (MCP)</value>
+  </data>
+  <data name="pMcp.NodeText" xml:space="preserve">
+    <value>Agenti (MCP)</value>
+  </data>
 </root>

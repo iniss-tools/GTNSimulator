@@ -72,6 +72,9 @@
             this.tbGtnLog = new ExControls.ExTextBox();
             this.bBrowseGtnLog = new ExControls.ExButton();
             this.lGtnLogHint = new System.Windows.Forms.Label();
+            ExControls.OptionsNode optionsNodeMcp = new ExControls.OptionsNode();
+            this.pMcp = new ExControls.ExOptionsPanel(this.optionsView);
+            this.mcpPage = new ToolsCore.Mcp.McpSettingsPage();
             ((System.ComponentModel.ISupportInitialize)(this.optionsView)).BeginInit();
             this.pSimulation.SuspendLayout();
             this.ppSimulation.SuspendLayout();
@@ -85,6 +88,7 @@
             this.tlpGtnLog.SuspendLayout();
             this.gbIniss.SuspendLayout();
             this.tlpIniss.SuspendLayout();
+            this.pMcp.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudSeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudOnTime)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudMeanDelay)).BeginInit();
@@ -99,6 +103,7 @@
             // 
             this.optionsView.Panels.Add(this.pSimulation);
             this.optionsView.Panels.Add(this.pConnection);
+            this.optionsView.Panels.Add(this.pMcp);
             // 
             // pSimulation
             // 
@@ -446,6 +451,21 @@
             this.tlpGtnLog.SetColumnSpan(this.lGtnLogHint, 3);
             this.lGtnLogHint.Name = "lGtnLogHint";
             // 
+            // pMcp
+            // 
+            this.pMcp.Controls.Add(this.mcpPage);
+            this.pMcp.Name = "pMcp";
+            optionsNodeMcp.Name = "";
+            optionsNodeMcp.Text = resources.GetString("optionsNodeMcp.Text");
+            this.pMcp.Node = optionsNodeMcp;
+            this.pMcp.NodeText = resources.GetString("pMcp.NodeText");
+            this.pMcp.ParentNode = null;
+            // 
+            // mcpPage
+            // 
+            resources.ApplyResources(this.mcpPage, "mcpPage");
+            this.mcpPage.Name = "mcpPage";
+            // 
             // FAppSettings
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -464,6 +484,7 @@
             this.ppConnection.PerformLayout();
             this.pConnection.ResumeLayout(false);
             this.pConnection.PerformLayout();
+            this.pMcp.ResumeLayout(false);
             this.tlpModel.ResumeLayout(false);
             this.tlpModel.PerformLayout();
             this.gbModel.ResumeLayout(false);
@@ -531,5 +552,7 @@
         private ExControls.ExTextBox tbGtnLog;
         private ExControls.ExButton bBrowseGtnLog;
         private System.Windows.Forms.Label lGtnLogHint;
+        private ExControls.ExOptionsPanel pMcp;
+        private ToolsCore.Mcp.McpSettingsPage mcpPage;
     }
 }

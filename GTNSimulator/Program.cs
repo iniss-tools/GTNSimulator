@@ -1,3 +1,4 @@
+using GTNSimulator.Mcp;
 using GTNSimulator.Properties;
 using GTNSimulator.Tools;
 using GTNSimulator.XML;
@@ -25,6 +26,7 @@ internal static class Program
             return;
         }
 
-        AppInit.Run(() => new FMain(session, commandLine));
+        using var mcp = new GtnMcpServer();
+        AppInit.Run(() => new FMain(session, commandLine, mcp));
     }
 }

@@ -1221,6 +1221,36 @@
   <data name="&gt;&gt;$this.Type" xml:space="preserve">
     <value>ToolsCore.Forms.FAppSettingsBase, ToolsCore, Culture=neutral, PublicKeyToken=null</value>
   </data>
+  <data name="optionsNodeMcp.Text" xml:space="preserve">
+    <value>Agenti (MCP)</value>
+  </data>
+  <data name="pMcp.NodeText" xml:space="preserve">
+    <value>Agenti (MCP)</value>
+  </data>
+  <data name="mcpPage.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="mcpPage.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="mcpPage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>600, 440</value>
+  </data>
+  <data name="mcpPage.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;mcpPage.Name" xml:space="preserve">
+    <value>mcpPage</value>
+  </data>
+  <data name="&gt;&gt;mcpPage.Type" xml:space="preserve">
+    <value>ToolsCore.Mcp.McpSettingsPage, ToolsCore.Mcp, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;mcpPage.Parent" xml:space="preserve">
+    <value>pMcp</value>
+  </data>
+  <data name="&gt;&gt;mcpPage.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

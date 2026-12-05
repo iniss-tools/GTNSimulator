@@ -68,8 +68,14 @@ internal sealed partial class FMain
     /// <param name="selector">Stanice grafikonu INISS2 bez otázky a bez zapamätania - z príkazového riadka alebo zo scenára.</param>
     /// <param name="confirm">Spýtať sa, či zahodiť ručné zmeny plánu.</param>
     /// <returns><see langword="true" />, ak sa grafikon načítal.</returns>
-    private bool LoadStations(string dir, bool ask, StationSelector? selector = null, bool confirm = true)
+    private bool LoadStations(string dir, bool ask, StationSelector? selector = null, bool confirm = true) =>
+        LoadStations(dir, ask, selector, confirm, out _);
+
+    /// <inheritdoc cref="LoadStations(string, bool, StationSelector?, bool)" />
+    /// <param name="error">Chyba načítania; <see langword="null" />, ak sa grafikon načítal alebo používateľ výber zrušil.</param>
+    private bool LoadStations(string dir, bool ask, StationSelector? selector, bool confirm, out string? error)
     {
+        error = null;
         if (confirm && !ConfirmDiscardChanges())
             return false;
 
@@ -90,6 +96,7 @@ internal sealed partial class FMain
         {
             Log.Error(e, "Grafikon {Directory} sa nepodarilo nacitat", dir);
             AppendLog(LogKind.Error, Texts.F(Resources.Log_GvdLoadFailed, e.Message));
+            error = e.Message;
             return false;
         }
 
@@ -159,9 +166,8 @@ internal sealed partial class FMain
         if (stations.Count == 1)
             return Selection(stations);
 
-        var remembered = stations.Where(station => Config.Stations.Get(GrafikonOf(station)).Contains(station.Number)).ToList();
-        var oneGrafikon = stations.Select(GrafikonOf).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1;
-        if (!ask && oneGrafikon && remembered.Count > 0)
+        var remembered = RememberedStations(stations);
+        if (!ask && IsOneGrafikon(stations) && remembered.Count > 0)
             return Selection(remembered);
 
         // pri zmene vyberu su predvolene stanice, ktore sa prave simuluju
@@ -177,9 +183,21 @@ internal sealed partial class FMain
 
         static (IReadOnlyList<string>, string) Selection(IReadOnlyList<Iniss2Station> selected) =>
             (selected.Select(station => station.Directory).ToList(), selected.Count == 1 ? selected[0].Directory : GrafikonOf(selected[0]));
-
-        static string GrafikonOf(Iniss2Station station) => Path.GetDirectoryName(Path.GetFullPath(station.Directory))!;
     }
+
+    /// <summary>
+    ///     Stanice, ktoré sa naposledy simulovali - výber sa pamätá pre každý grafikon.
+    /// </summary>
+    private List<Iniss2Station> RememberedStations(IReadOnlyList<Iniss2Station> stations) =>
+        stations.Where(station => Config.Stations.Get(GrafikonOf(station)).Contains(station.Number)).ToList();
+
+    /// <summary>
+    ///     Stanice patria jednému grafikonu.
+    /// </summary>
+    private static bool IsOneGrafikon(IReadOnlyList<Iniss2Station> stations) =>
+        stations.Select(GrafikonOf).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1;
+
+    private static string GrafikonOf(Iniss2Station station) => Path.GetDirectoryName(Path.GetFullPath(station.Directory))!;
 
     /// <summary>
     ///     Stanice podľa výberu z príkazového riadka alebo scenára. Nenájdené stanice ohlási.

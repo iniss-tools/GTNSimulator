@@ -26,9 +26,8 @@ public record GTNSimulatorConfig : ConfigBase
         ExcludedTracks = original.ExcludedTracks.Clone();
         Stations = original.Stations.Clone();
         View = original.View with { };
+        McpServer = (GtnMcpSettings)original.McpServer.Clone();
     }
-
-
 
     /// <summary>
     ///     Spojenie s INISSom.
@@ -59,6 +58,12 @@ public record GTNSimulatorConfig : ConfigBase
     /// </summary>
     [XmlElement("View")]
     public ViewSettings View { get; set; } = new();
+
+    /// <summary>
+    ///     Server MCP pre agentov.
+    /// </summary>
+    [XmlElement("McpServer")]
+    public GtnMcpSettings McpServer { get; set; } = new();
 
     /// <inheritdoc />
     public override string LinkAppSettingsGuide => "https://iniss-tools.fvat.sk/docs/gtnsimulator/nastavenia-programu/";

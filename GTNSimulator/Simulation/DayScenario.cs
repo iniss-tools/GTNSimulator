@@ -191,6 +191,36 @@ public sealed record DayScenario
     };
 
     /// <summary>
+    ///     Nastavenia simulácie zo scenára pre otvorené stanice. Dôvody meškania, rýchlosť a traťová koľaj ostávajú
+    ///     z <paramref name="defaults" />. Stanica, ktorá v scenári nie je, má vylúčené koľaje z nastavení programu - okrem
+    ///     starej jednej stanice, ktorá ich berie zo scenára.
+    /// </summary>
+    /// <param name="stations">Otvorené stanice.</param>
+    /// <param name="defaults">Nastavenia simulácie podľa nastavení programu.</param>
+    /// <param name="excludedTracks">Koľaje stanice vylúčené z plánovania v nastaveniach programu.</param>
+    /// <returns>Nastavenia simulácie.</returns>
+    public SimulationOptions ToOptions(GvdStations stations, SimulationOptions defaults, Func<GvdData, ISet<string>> excludedTracks)
+    {
+        ArgumentNullException.ThrowIfNull(stations);
+        ArgumentNullException.ThrowIfNull(defaults);
+        ArgumentNullException.ThrowIfNull(excludedTracks);
+
+        var options = ToOptions(defaults.DelayReasons, defaults.TimeFactor);
+        options.SendLineTrack = defaults.SendLineTrack;
+        options.LineTrack = defaults.LineTrack;
+
+        foreach (var station in stations)
+        {
+            if (ExcludedTracksOf(station.StationId) is { } keys)
+                options.StationExcludedTrackKeys[station.StationId] = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
+            else if (stations.IsMultiple || Stations is not null)
+                options.StationExcludedTrackKeys[station.StationId] = excludedTracks(station);
+        }
+
+        return options;
+    }
+
+    /// <summary>
     ///     Prenesie ručné zmeny na naplánované jazdy. Každá zmena platí len pre svoju jazdu - meškanie sa do ďalších
     ///     staníc neprenáša, tie majú v scenári vlastnú zmenu. Zmena bez stanice patrí v pláne viacerých staníc
     ///     stanici <see cref="StationId" />, v pláne jednej stanice tej načítanej.

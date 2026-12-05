@@ -140,8 +140,8 @@ internal sealed class MainWindow : IDisposable
 
     public Form CreateSettings(string page)
     {
-        // prikazy hlavneho okna - strom skratiek zoskupeny podla ponuky ako v programe
-        var form = CreateDialog("GTNSimulator.FAppSettings", Program.Session, Field("_commands")!);
+        // prikazy hlavneho okna - strom skratiek zoskupeny podla ponuky ako v programe; bez servera MCP (stranka Agenti bez stavu)
+        var form = CreateDialog("GTNSimulator.FAppSettings", Program.Session, Field("_commands")!, null!);
         form.GetType().GetMethod("PreselectMenuItem", Program.Any)!.Invoke(form, [page]);
         return form;
     }

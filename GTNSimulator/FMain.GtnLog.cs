@@ -75,6 +75,8 @@ internal sealed partial class FMain
 
         foreach (var entry in _gtnLog.Poll())
         {
+            _journal.AddResponse(entry, StationOfField);
+
             if (_expected.TryGetValue(entry.Message, out var waiting) && waiting.Count > 0)
             {
                 var run = waiting.Dequeue();

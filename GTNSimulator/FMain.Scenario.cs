@@ -90,21 +90,10 @@ internal sealed partial class FMain
 
         var day = scenario.Day.ToDateTime(TimeOnly.MinValue);
         var from = day + scenario.From.ToTimeSpan();
-        var options = scenario.ToOptions(UsableReasons().Select(reason => reason.Number), SelectedSpeed);
-        options.SendLineTrack = Config.Simulation.SendLineTrack;
-        options.LineTrack = Config.Simulation.LineTrack;
-
-        // stanica, ktora v scenari nie je, ma vylucene kolaje z nastaveni - okrem starej jednej stanice, ktora berie scenar
-        foreach (var station in stations)
-        {
-            if (scenario.ExcludedTracksOf(station.StationId) is { } keys)
-                options.StationExcludedTrackKeys[station.StationId] = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
-            else if (stations.IsMultiple || scenario.Stations is not null)
-                options.StationExcludedTrackKeys[station.StationId] = ExcludedTracks(station);
-        }
+        var options = scenario.ToOptions(stations, ReadOptions(), ExcludedTracks);
 
         var failed = new List<(RunChange Change, PlanEditError Error)>();
-        if (!Plan(day, from, options, (runs, context) => failed.AddRange(scenario.Apply(runs, context))))
+        if (Plan(day, from, options, (runs, context) => failed.AddRange(scenario.Apply(runs, context))) is not null)
             return;
 
         dtpDay.Value = day;

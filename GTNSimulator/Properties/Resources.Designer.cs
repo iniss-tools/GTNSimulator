@@ -60,6 +60,15 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Agent: {0}.
+        /// </summary>
+        internal static string Log_Agent {
+            get {
+                return ResourceManager.GetString("Log_Agent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 1 dôvod meškania.
         /// </summary>
         internal static string Main_ReasonCountOne {
@@ -227,6 +236,33 @@ namespace GTNSimulator.Properties {
         internal static string Grid_Name {
             get {
                 return ResourceManager.GetString("Grid_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Agent alebo iný nástroj s podporou MCP, napríklad Claude Code alebo chat vo VS Code, sa pripojí k simulátoru a číta plán dňa, odoslané správy a odpovede INISSu. Server beží len na tomto počítači a vyžaduje prístupový kľúč..
+        /// </summary>
+        internal static string Settings_McpHint {
+            get {
+                return ResourceManager.GetString("Settings_McpHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Povoliť ovládanie simulátora cez agenta.
+        /// </summary>
+        internal static string Settings_McpWrites {
+            get {
+                return ResourceManager.GetString("Settings_McpWrites", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Agent smie plánovať deň, spúšťať simuláciu, meniť plán a posielať správy INISSu. Nastavenia ani scenáre neukladá..
+        /// </summary>
+        internal static string Settings_McpWritesHint {
+            get {
+                return ResourceManager.GetString("Settings_McpWritesHint", resourceCulture);
             }
         }
         

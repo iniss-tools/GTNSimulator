@@ -1,5 +1,6 @@
 using ExControls;
 using GTNSimulator.Gtn;
+using GTNSimulator.Mcp;
 using GTNSimulator.Properties;
 using GTNSimulator.Simulation;
 using GTNSimulator.Tools;
@@ -29,6 +30,7 @@ internal sealed partial class FMain : ExForm
     private readonly AppSession<GTNSimulatorConfig, GTNSimulatorStyle> _session;
     private readonly CommandLine _commandLine;
     private readonly CommandSet _commands = new();
+    private readonly GtnMcpServer? _mcp;
 
     /// <summary>
     ///     Vytvorí hlavné okno bez argumentov príkazového riadka.
@@ -43,10 +45,12 @@ internal sealed partial class FMain : ExForm
     /// </summary>
     /// <param name="session">Nastavenia programu.</param>
     /// <param name="commandLine">Argumenty príkazového riadka - vykonajú sa po zobrazení okna.</param>
-    public FMain(AppSession<GTNSimulatorConfig, GTNSimulatorStyle> session, CommandLine commandLine)
+    /// <param name="mcp">Server MCP pre agentov; spustí sa podľa nastavení po zobrazení okna.</param>
+    public FMain(AppSession<GTNSimulatorConfig, GTNSimulatorStyle> session, CommandLine commandLine, GtnMcpServer? mcp = null)
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _commandLine = commandLine ?? throw new ArgumentNullException(nameof(commandLine));
+        _mcp = mcp;
 
         InitializeComponent();
         InitDocking();
@@ -251,13 +255,17 @@ internal sealed partial class FMain : ExForm
 
     private void ShowAppSettings()
     {
-        using var form = new FAppSettings(_session, _commands);
-        // po kazdom ulozeni (aj tlacidlom Pouzit pri otvorenom okne)
+        var mcp = Config.McpServer;
+        using var form = new FAppSettings(_session, _commands, _mcp);
+        // po kazdom ulozeni (aj tlacidlom Pouzit pri otvorenom okne); server sa spusti znova len pri zmene jeho nastavenia
         form.Applied += (_, _) =>
         {
             UpdateMainUi();
             FillManualLineTracks();
             AppendLog(LogKind.Info, Resources.Log_SettingsChanged);
+            if (!mcp.SameAs(Config.McpServer))
+                StartMcp();
+            mcp = Config.McpServer;
         };
         form.ShowDialog(this);
     }
@@ -365,6 +373,7 @@ internal sealed partial class FMain : ExForm
         AppUpdates.CheckOnStartup(this, Config);
         // schema podla rezimu Windows aj po jeho zmene za behu
         SystemTheme.Follow(_session, this, UpdateScheme);
+        StartMcp();
 
         // grafikon zadany ako argument ma prednost pred naposledy otvorenym
         var path = _commandLine.Gvd;
@@ -399,13 +408,7 @@ internal sealed partial class FMain : ExForm
             Utils.ShowWarning(Texts.F(Resources.Args_Errors, string.Join(Environment.NewLine, errors)));
 
         if (args.Speed is { } speed)
-        {
-            // len pre tento beh - rychlost z nastaveni sa nemeni
-            _speedUpdating = true;
-            SelectSpeed(speed);
-            _speedUpdating = false;
-            _engine?.SetTimeFactor(SelectedSpeed);
-        }
+            UseSpeed(speed);
 
         if (args.Day is { } day)
             dtpDay.Value = day.ToDateTime(TimeOnly.MinValue);
@@ -413,7 +416,7 @@ internal sealed partial class FMain : ExForm
             dtpFrom.Value = dtpDay.Value.Date + from.ToTimeSpan();
 
         if (args.Connect && _client is not { IsConnected: true })
-            ToggleConnection();
+            Connect();
 
         if (args.Scenario is { } scenario)
         {
