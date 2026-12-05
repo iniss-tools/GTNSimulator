@@ -260,7 +260,7 @@ public sealed partial class McpToolsTests
             Assert.AreEqual(JsonValueKind.Null, message.GetProperty("warning").ValueKind, message.ToString());
             Assert.IsTrue(GtnEncoder.TryDecode(message.GetProperty("message").GetString()!, out var decoded, out _));
             // sprava nema rok - na den a cas staci mesiac
-            Assert.AreEqual("07.01. 08:20", decoded.RegularTime?.ToString("dd.MM. HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+            Assert.AreEqual("07.01. 08:20", decoded?.RegularTime?.ToString("dd.MM. HH:mm", System.Globalization.CultureInfo.InvariantCulture));
         }
         finally
         {
