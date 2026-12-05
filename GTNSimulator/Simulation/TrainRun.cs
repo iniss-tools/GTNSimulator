@@ -1,4 +1,5 @@
 using GVDEditor.Domain.Entities;
+using GTNSimulator.Data;
 using GTNSimulator.Properties;
 using GTNSimulator.Tools;
 
@@ -12,9 +13,11 @@ public sealed class TrainRun
 {
     private readonly List<SimEvent> _events = [];
 
-    internal TrainRun(Train train, DateTime? plannedArrival, DateTime? plannedDeparture)
+    internal TrainRun(GvdData station, Train train, DateTime stationDay, DateTime? plannedArrival, DateTime? plannedDeparture)
     {
+        Station = station;
         Train = train;
+        StationDay = stationDay;
         PlannedArrival = plannedArrival;
         PlannedDeparture = plannedDeparture;
         ArrivalNumber = train.Number;
@@ -22,9 +25,31 @@ public sealed class TrainRun
     }
 
     /// <summary>
-    ///     Vlak z grafikonu.
+    ///     Stanica, ktorou vlak ide. Správy jazdy nesú jej číslo.
+    /// </summary>
+    public GvdData Station { get; }
+
+    /// <summary>
+    ///     Vlak z grafikonu stanice.
     /// </summary>
     public Train Train { get; }
+
+    /// <summary>
+    ///     Deň, za ktorý vlak ide stanicou podľa jej grafikonu. Pri viacerých staniciach môže byť deň pred alebo po
+    ///     naplánovanom dni, keď vlak ide cez polnoc.
+    /// </summary>
+    public DateTime StationDay { get; }
+
+    /// <summary>
+    ///     Jazda toho istého vlaku v predchádzajúcej simulovanej stanici trasy, alebo <see langword="null" />.
+    /// </summary>
+    public TrainRun? Previous { get; internal set; }
+
+    /// <summary>
+    ///     Jazda toho istého vlaku v nasledujúcej simulovanej stanici trasy, alebo <see langword="null" />. Do nej sa
+    ///     prenáša zmena meškania - viď <see cref="PlanEditing.Propagate" />.
+    /// </summary>
+    public TrainRun? Next { get; internal set; }
 
     /// <summary>
     ///     Číslo vlaku v správach o príchode. V INISS2 sa môže líšiť od čísla pri odchode.
@@ -70,6 +95,26 @@ public sealed class TrainRun
     ///     Skutočný odchod, teda čas, ktorý pôjde v správe 080-3.
     /// </summary>
     public DateTime? ActualDeparture => PlannedDeparture + DepartureDelay;
+
+    /// <summary>
+    ///     Prvý čas jazdy v stanici podľa grafikonu - príchod, pri východzom vlaku odchod.
+    /// </summary>
+    public DateTime FirstPlanned => (PlannedArrival ?? PlannedDeparture)!.Value;
+
+    /// <summary>
+    ///     Posledný čas jazdy v stanici podľa grafikonu - odchod, pri končiacom vlaku príchod.
+    /// </summary>
+    public DateTime LastPlanned => (PlannedDeparture ?? PlannedArrival)!.Value;
+
+    /// <summary>
+    ///     Meškanie, s ktorým vlak stanicu opúšťa - na odchode, pri končiacom vlaku na príchode.
+    /// </summary>
+    public TimeSpan LastDelay => PlannedDeparture.HasValue ? DepartureDelay : ArrivalDelay;
+
+    /// <summary>
+    ///     Skutočný posledný čas jazdy v stanici - odchod, pri končiacom vlaku príchod.
+    /// </summary>
+    public DateTime LastActual => LastPlanned + LastDelay;
 
     /// <summary>
     ///     Koľaj, na ktorú simulátor vlak postavil.

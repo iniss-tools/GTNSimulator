@@ -46,6 +46,8 @@ public static class PlanEditing
             return PlanEditError.ArrivalSent;
         if (!InRange(delay))
             return PlanEditError.DelayOutOfRange;
+        if (BeforePrevious(run, run.PlannedArrival.Value + delay))
+            return PlanEditError.BeforePrevious;
 
         if (run.PlannedDeparture.HasValue)
         {
@@ -79,6 +81,8 @@ public static class PlanEditing
             return PlanEditError.DelayOutOfRange;
         if (run.PlannedArrival.HasValue && delay < MinDepartureDelay(run, run.ArrivalDelay))
             return PlanEditError.DepartureTooEarly;
+        if (!run.PlannedArrival.HasValue && BeforePrevious(run, run.PlannedDeparture.Value + delay))
+            return PlanEditError.BeforePrevious;
 
         run.DepartureDelay = delay;
         Rebuild(run, context);
@@ -208,8 +212,14 @@ public static class PlanEditing
                     var arrival = context.Now - run.PlannedArrival.Value;
                     if (!InRange(arrival))
                         return PlanEditError.DelayOutOfRange;
+                    if (BeforePrevious(run, context.Now))
+                        return PlanEditError.BeforePrevious;
 
                     run.ArrivalDelay = arrival;
+                }
+                else if (!run.PlannedArrival.HasValue && BeforePrevious(run, context.Now))
+                {
+                    return PlanEditError.BeforePrevious;
                 }
 
                 run.DepartureDelay = delay;
@@ -248,12 +258,15 @@ public static class PlanEditing
 
         var drawn = run.Drawn;
 
+        // vlak nepride skor, nez odisiel z predchadzajucej stanice, ktora sa medzitym mohla zmenit
+        var earliest = run.Previous is { } previous ? previous.LastActual - run.FirstPlanned : MinDelay;
+
         if (!run.IsDone(SimEventKind.Arrival))
-            run.ArrivalDelay = drawn.ArrivalDelay;
+            run.ArrivalDelay = run.PlannedArrival.HasValue && drawn.ArrivalDelay < earliest ? earliest : drawn.ArrivalDelay;
 
         if (run.PlannedDeparture.HasValue)
         {
-            var minimum = run.PlannedArrival.HasValue ? MinDepartureDelay(run, run.ArrivalDelay) : MinDelay;
+            var minimum = run.PlannedArrival.HasValue ? MinDepartureDelay(run, run.ArrivalDelay) : earliest;
             run.DepartureDelay = drawn.DepartureDelay < minimum ? minimum : drawn.DepartureDelay;
         }
 
@@ -265,6 +278,44 @@ public static class PlanEditing
 
         return PlanEditError.None;
     }
+
+    /// <summary>
+    ///     Prenesie zmenu meškania, s ktorým vlak opúšťa stanicu, do nasledujúcich staníc trasy - každú posunie
+    ///     o rovnaký rozdiel ako <see cref="AddDelay" />. Prenos sa zastaví na jazde, ktorá už skončila, ktorá sa
+    ///     nedala zmeniť alebo ktorú volajúci mení sám.
+    /// </summary>
+    /// <param name="run">Zmenená jazda.</param>
+    /// <param name="change">O koľko sa zmenilo meškanie pri opustení stanice (<see cref="TrainRun.LastDelay" />).</param>
+    /// <param name="context">Kontext zmeny.</param>
+    /// <param name="stopAt">Jazdy, ktoré volajúci mení sám - ich zmena sa prenáša od nich.</param>
+    /// <returns>Jazdy, ktoré sa zmenili.</returns>
+    public static IReadOnlyList<TrainRun> Propagate(TrainRun run, TimeSpan change, PlanEditContext context,
+        IReadOnlySet<TrainRun>? stopAt = null)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+
+        var changed = new List<TrainRun>();
+
+        for (var next = run.Next; next is not null && change != TimeSpan.Zero; next = next.Next)
+        {
+            if (stopAt?.Contains(next) == true || next.IsFinished)
+                break;
+
+            var before = next.LastDelay;
+            if (AddDelay(next, change, context) != PlanEditError.None)
+                break;
+
+            changed.Add(next);
+            change = next.LastDelay - before;
+        }
+
+        return changed;
+    }
+
+    /// <summary>
+    ///     Zistí, či by vlak prišiel do stanice skôr, než odišiel z predchádzajúcej simulovanej stanice trasy.
+    /// </summary>
+    private static bool BeforePrevious(TrainRun run, DateTime first) => run.Previous is { } previous && first < previous.LastActual;
 
     /// <summary>
     ///     Najmenšie meškanie na odchode pri danom meškaní na príchode - vlak smie skrátiť pobyt najviac

@@ -899,6 +899,21 @@
   <data name="&gt;&gt;tsmimReloadGvd.Type" xml:space="preserve">
     <value>ToolsCore.Icons.IconToolStripMenuItem, ToolsCore, Culture=neutral, PublicKeyToken=null</value>
   </data>
+  <data name="tsmimStations.Size" type="System.Drawing.Size, System.Drawing">
+    <value>260, 26</value>
+  </data>
+  <data name="tsmimStations.Text" xml:space="preserve">
+    <value>S&amp;tanice…</value>
+  </data>
+  <data name="tsmimStations.ToolTipText" xml:space="preserve">
+    <value>Vybrať stanice grafikonu INISS2, ktoré sa simulujú naraz</value>
+  </data>
+  <data name="&gt;&gt;tsmimStations.Name" xml:space="preserve">
+    <value>tsmimStations</value>
+  </data>
+  <data name="&gt;&gt;tsmimStations.Type" xml:space="preserve">
+    <value>ToolsCore.Icons.IconToolStripMenuItem, ToolsCore, Culture=neutral, PublicKeyToken=null</value>
+  </data>
   <data name="tssFile1.Size" type="System.Drawing.Size, System.Drawing">
     <value>6, 27</value>
   </data>
@@ -1853,6 +1868,36 @@
   <data name="&gt;&gt;tstbSearch.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripTextBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
+  <data name="tslStation.Size" type="System.Drawing.Size, System.Drawing">
+    <value>24, 28</value>
+  </data>
+  <data name="tslStation.ToolTipText" xml:space="preserve">
+    <value>Ukázať vlaky jednej stanice</value>
+  </data>
+  <data name="tslStation.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;tslStation.Name" xml:space="preserve">
+    <value>tslStation</value>
+  </data>
+  <data name="&gt;&gt;tslStation.Type" xml:space="preserve">
+    <value>ToolsCore.Icons.IconToolStripLabel, ToolsCore, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="tscbStation.Size" type="System.Drawing.Size, System.Drawing">
+    <value>160, 28</value>
+  </data>
+  <data name="tscbStation.ToolTipText" xml:space="preserve">
+    <value>Ukázať vlaky jednej stanice</value>
+  </data>
+  <data name="tscbStation.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;tscbStation.Name" xml:space="preserve">
+    <value>tscbStation</value>
+  </data>
+  <data name="&gt;&gt;tscbStation.Type" xml:space="preserve">
+    <value>ExControls.ExToolStripComboBox, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
   <data name="tsbHideFinished.Size" type="System.Drawing.Size, System.Drawing">
     <value>28, 28</value>
   </data>
@@ -2256,6 +2301,18 @@
     <value>cType</value>
   </data>
   <data name="&gt;&gt;cType.Type" xml:space="preserve">
+    <value>System.Windows.Forms.DataGridViewTextBoxColumn, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="cStation.Width" type="System.Int32, mscorlib">
+    <value>110</value>
+  </data>
+  <data name="cStation.HeaderText" xml:space="preserve">
+    <value>Stanica</value>
+  </data>
+  <data name="&gt;&gt;cStation.Name" xml:space="preserve">
+    <value>cStation</value>
+  </data>
+  <data name="&gt;&gt;cStation.Type" xml:space="preserve">
     <value>System.Windows.Forms.DataGridViewTextBoxColumn, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="cRouting.Width" type="System.Int32, mscorlib">
@@ -3705,6 +3762,9 @@
     <value>True</value>
   </metadata>
   <metadata name="cType.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="cStation.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
   <metadata name="cRouting.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">

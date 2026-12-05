@@ -1,7 +1,7 @@
 namespace GTNSimulator.Simulation;
 
 /// <summary>
-///     Súbehy na koľajach - dva vlaky ohlásené na tú istú koľaj v čase, keď ju oba držia. Plánovač súbehom
+///     Súbehy na koľajach - dva vlaky ohlásené na tú istú koľaj tej istej stanice v čase, keď ju oba držia. Plánovač súbehom
 ///     predchádza, ale ručná zmena koľaje alebo meškania ich môže vytvoriť; zmenu nezakazujú, len na ne
 ///     upozorňujú.
 /// </summary>
@@ -38,7 +38,7 @@ public static class PlanConflicts
 
         var conflicts = new HashSet<TrainRun>();
 
-        foreach (var track in runs.Where(Counts).GroupBy(run => run.Track.Key))
+        foreach (var track in runs.Where(Counts).GroupBy(run => (run.Station, run.Track.Key)))
         {
             var ordered = track.OrderBy(run => run.OccupiedFrom).ToList();
 
@@ -59,5 +59,5 @@ public static class PlanConflicts
     private static bool Counts(TrainRun run) => !run.Suppressed && TrackAllocator.CanUse(run.Track);
 
     private static bool Overlap(TrainRun a, TrainRun b) =>
-        a.Track.Key == b.Track.Key && a.OccupiedFrom < b.OccupiedTo && b.OccupiedFrom < a.OccupiedTo;
+        ReferenceEquals(a.Station, b.Station) && a.Track.Key == b.Track.Key && a.OccupiedFrom < b.OccupiedTo && b.OccupiedFrom < a.OccupiedTo;
 }

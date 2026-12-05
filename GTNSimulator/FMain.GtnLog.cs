@@ -48,7 +48,7 @@ internal sealed partial class FMain
         if (path.Length > 0)
             return new GtnLogTail(path);
 
-        if (_gvd?.Iniss2 is { } iniss2)
+        if (_stations?.Iniss2 is { } iniss2)
             return new GtnLogTail(() => iniss2.GtnLogFile(DateOnly.FromDateTime(DateTime.Now)));
 
         path = _gvdDir is null ? "" : GtnLogTail.Find(_gvdDir) ?? "";
@@ -82,7 +82,7 @@ internal sealed partial class FMain
                 RefreshRow(run);
 
                 if (!entry.Ok)
-                    AppendLog(LogKind.Warning, Texts.F(Resources.Log_InissRejected, run.Train.Number, entry.Result, entry.Message));
+                    AppendLog(LogKind.Warning, Texts.F(Resources.Log_InissRejected, RunName(run), entry.Result, entry.Message));
 
                 continue;
             }

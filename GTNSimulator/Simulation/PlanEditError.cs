@@ -63,5 +63,10 @@ public enum PlanEditError
     /// <summary>
     ///     Počas obsadenia koľaje nie je voľná žiadna iná koľaj.
     /// </summary>
-    NoFreeTrack
+    NoFreeTrack,
+
+    /// <summary>
+    ///     Vlak by prišiel do stanice skôr, než odišiel z predchádzajúcej simulovanej stanice trasy.
+    /// </summary>
+    BeforePrevious
 }

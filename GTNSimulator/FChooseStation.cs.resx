@@ -118,12 +118,21 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="lHint.Text" xml:space="preserve">
-    <value>Vyberte stanici, kterou chcete simulovat.</value>
+    <value>Zaškrtněte stanice, kterým má simulátor posílat zprávy GTN. Zastávky zprávy neposílají, kolej a událost jim doplní server.</value>
+  </data>
+  <data name="lGroup.Text" xml:space="preserve">
+    <value>Grafikon:</value>
+  </data>
+  <data name="bAll.Text" xml:space="preserve">
+    <value>Všechny kromě zastávek</value>
+  </data>
+  <data name="bNone.Text" xml:space="preserve">
+    <value>Žádná</value>
   </data>
   <data name="bCancel.Text" xml:space="preserve">
     <value>Zrušit</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Výběr stanice</value>
+    <value>Výběr stanic</value>
   </data>
 </root>

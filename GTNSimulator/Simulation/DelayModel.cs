@@ -6,6 +6,12 @@ namespace GTNSimulator.Simulation;
 /// </summary>
 public sealed class DelayModel
 {
+    /// <summary>
+    ///     Podiel jazdnej doby medzi stanicami, o ktorý môže vlak na trati stiahnuť meškanie - rezerva v jazdnej dobe.
+    ///     Je menší než celá jazdná doba, takže vlak nepríde do stanice skôr, než odišiel z predchádzajúcej.
+    /// </summary>
+    public const double LineReserveShare = 0.1;
+
     private readonly SimulationOptions _options;
     private readonly Random _random;
 
@@ -57,6 +63,26 @@ public sealed class DelayModel
 
             delay -= recovered;
         }
+
+        if (_options.MaxDelayGrowthMinutes > 0 && _random.NextDouble() < _options.DelayGrowthProbability)
+            delay += TimeSpan.FromMinutes(1 + _random.Next(_options.MaxDelayGrowthMinutes));
+
+        return Clamp(delay);
+    }
+
+    /// <summary>
+    ///     Odvodí meškanie v nasledujúcej stanici z meškania, s ktorým vlak opustil predchádzajúcu. Na trati môže
+    ///     vlak stiahnuť najviac <see cref="LineReserveShare" /> jazdnej doby, alebo mu meškanie narastie rovnako ako
+    ///     počas pobytu.
+    /// </summary>
+    /// <param name="delay">Meškanie pri odchode z predchádzajúcej stanice.</param>
+    /// <param name="plannedTravel">Jazdná doba podľa grafikonu.</param>
+    /// <returns>Meškanie pri príchode do nasledujúcej stanice.</returns>
+    public TimeSpan NextLineDelay(TimeSpan delay, TimeSpan plannedTravel)
+    {
+        var reserve = TimeSpan.FromMinutes(Math.Floor(plannedTravel.TotalMinutes * LineReserveShare));
+        if (delay > TimeSpan.Zero && reserve > TimeSpan.Zero && _random.NextDouble() < _options.DelayRecoveryProbability)
+            delay -= reserve < delay ? reserve : delay;
 
         if (_options.MaxDelayGrowthMinutes > 0 && _random.NextDouble() < _options.DelayGrowthProbability)
             delay += TimeSpan.FromMinutes(1 + _random.Next(_options.MaxDelayGrowthMinutes));

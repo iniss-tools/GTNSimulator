@@ -109,7 +109,7 @@ internal sealed partial class FMain
         }
 
         var host = (_commandLine.Host ?? Config.Connection.Host).Trim();
-        var port = _commandLine.Port ?? _gvd?.Iniss2?.GtnPort ?? Config.Connection.Port;
+        var port = _commandLine.Port ?? _stations?.Iniss2?.GtnPort ?? Config.Connection.Port;
 
         try
         {
@@ -166,13 +166,15 @@ internal sealed partial class FMain
             SendLineTrack = settings.SendLineTrack,
             LineTrack = settings.LineTrack,
             DelayReasons = UsableReasons().Select(reason => reason.Number).ToList(),
-            ExcludedTrackKeys = new HashSet<string>(_excludedTracks, StringComparer.OrdinalIgnoreCase)
+            ExcludedTrackKeys = _stations is null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : ExcludedTracks(_stations.First),
+            // pri jednej stanici staci ExcludedTrackKeys - tak ich ma aj scenar
+            StationExcludedTrackKeys = IsMultiStation ? _stations!.ToDictionary(station => station.StationId, ExcludedTracks) : new Dictionary<int, ISet<string>>()
         };
     }
 
     private void PlanDay()
     {
-        if (_gvd is null || !ConfirmDiscardChanges())
+        if (_stations is null || !ConfirmDiscardChanges())
             return;
 
         var day = dtpDay.Value.Date;
@@ -190,14 +192,14 @@ internal sealed partial class FMain
     private bool Plan(DateTime day, DateTime from, SimulationOptions? options = null,
         Action<IReadOnlyList<TrainRun>, PlanEditContext>? prepare = null)
     {
-        if (_gvd is null)
+        if (_stations is null)
             return false;
 
         try
         {
             DisposeEngine();
 
-            _engine = new SimulationEngine(_gvd, options ?? ReadOptions());
+            _engine = new SimulationEngine(_stations, options ?? ReadOptions());
             _engine.Log += Engine_Log;
             _engine.EventDue += Engine_EventDue;
             _engine.PlanChanged += Engine_PlanChanged;
@@ -327,22 +329,7 @@ internal sealed partial class FMain
 
     private void UpdateStatus()
     {
-        if (_gvd is null)
-        {
-            tsslStation.Text = Resources.Main_StatusNoGvd;
-        }
-        else
-        {
-            var usable = UsableTracks().Count;
-            var reasons = Texts.Count(UsableReasons().Count, Resources.Main_ReasonCountOne, Resources.Main_ReasonCountFew,
-                Resources.Main_ReasonCountMany);
-
-            tsslStation.Text = Texts.F(Resources.Main_StatusGvd, _gvd.Info.ThisStation.Name, _gvd.StationId,
-                _gvd.Trains.Count, usable - _excludedTracks.Count(key => UsableTracks().Any(track => track.Key == key)), usable,
-                reasons);
-            tsslStation.ToolTipText = Texts.F(Resources.Main_StatusGvdTip, _gvdDir, StationField, _gvd.Info.StartValidData,
-                _gvd.Info.EndValidData);
-        }
+        UpdateStationStatus();
 
         if (_engine?.Timeline is null)
         {
@@ -357,10 +344,48 @@ internal sealed partial class FMain
             var next = _engine.NextEvent();
             tsslNext.Text = next is null
                 ? Resources.Main_StatusDayDone
-                : Texts.F(Resources.Main_StatusNext, next.Time, Texts.Of(next.Kind), next.Run.Train.Number);
+                : Texts.F(Resources.Main_StatusNext, next.Time, Texts.Of(next.Kind), RunName(next.Run));
         }
 
         tsslSent.Text = Texts.F(Resources.Main_StatusSent, _sentCount);
+    }
+
+    /// <summary>
+    ///     Stanica alebo stanice v stavovom riadku - vlaky a koľaje, ktoré sa smú prideľovať.
+    /// </summary>
+    private void UpdateStationStatus()
+    {
+        if (_stations is null)
+        {
+            tsslStation.Text = Resources.Main_StatusNoGvd;
+            tsslStation.ToolTipText = "";
+            return;
+        }
+
+        var station = _station ?? _stations.First;
+        var usable = UsableTracks(station);
+        var excluded = ExcludedTracks(station);
+        var allowed = usable.Count(track => !excluded.Contains(track.Key));
+        var from = _stations.Min(candidate => candidate.Info.StartValidData);
+        var to = _stations.Max(candidate => candidate.Info.EndValidData);
+
+        if (!_stations.IsMultiple)
+        {
+            var reasons = Texts.Count(UsableReasons().Count, Resources.Main_ReasonCountOne, Resources.Main_ReasonCountFew,
+                Resources.Main_ReasonCountMany);
+
+            tsslStation.Text = Texts.F(Resources.Main_StatusGvd, StationName(station), station.StationId, station.Trains.Count,
+                allowed, usable.Count, reasons);
+            tsslStation.ToolTipText = Texts.F(Resources.Main_StatusGvdTip, _gvdDir, StationField(station), from, to);
+            return;
+        }
+
+        var trains = _stations.SelectMany(candidate => candidate.Trains).Select(train => train.Number).Distinct().Count();
+        tsslStation.Text = Texts.F(Resources.Main_StatusStations, StationsText(_stations.Count), trains, StationName(station),
+            allowed, usable.Count);
+        tsslStation.ToolTipText = Texts.F(Resources.Main_StatusStationsTip, _gvdDir,
+            string.Join(", ", _stations.Select(candidate => Texts.F(Resources.Main_StationWithField, StationName(candidate), StationField(candidate)))),
+            from, to);
     }
 
     private void DisposeEngine()
@@ -406,15 +431,16 @@ internal sealed partial class FMain
 
         RunOnUi(() =>
         {
+            var station = e.SimEvent.Run.Station;
             if (error is null)
             {
-                AppendLog(send ? LogKind.Sent : LogKind.Info, $"{e.SimEvent}  ->  \"{wire}\"");
+                AppendStationLog(send ? LogKind.Sent : LogKind.Info, station, $"{e.SimEvent}  ->  \"{wire}\"");
                 if (send)
                     ExpectResponse(e.SimEvent.Run, wire);
             }
             else
             {
-                AppendLog(LogKind.Error, Texts.F(Resources.Log_NotSent, e.SimEvent, error));
+                AppendStationLog(LogKind.Error, station, Texts.F(Resources.Log_NotSent, e.SimEvent, error));
             }
 
             RefreshRow(e.SimEvent.Run);
@@ -507,7 +533,7 @@ internal sealed partial class FMain
     private void ReportFailures(IReadOnlyDictionary<TrainRun, PlanEditError> failed)
     {
         foreach (var (run, error) in failed)
-            AppendLog(LogKind.Warning, Texts.F(Resources.Log_EditFailed, run.Train.Number, Texts.Of(error)));
+            AppendLog(LogKind.Warning, Texts.F(Resources.Log_EditFailed, RunName(run), Texts.Of(error)));
     }
 
     private void SendNextNow() => EditSelected((run, context) => run.NextEvent is { } next
@@ -536,8 +562,10 @@ internal sealed partial class FMain
             return;
 
         var extra = TimeSpan.FromMinutes(dialog.Minutes);
+        // so zapnutym filtrom stanice vlaky tejto stanice - meskanie sa z nej prenesie do dalsich stanic
         var runs = dialog.AllFrom is { } from
-            ? _engine.Runs!.Where(run => !run.IsFinished && !run.Suppressed && (run.ActualArrival ?? run.ActualDeparture) >= from).ToList()
+            ? _engine.Runs!.Where(run => InStationFilter(run.Station) && !run.IsFinished && !run.Suppressed &&
+                                         (run.ActualArrival ?? run.ActualDeparture) >= from).ToList()
             : selected;
 
         var failed = _engine.Edit(runs, (run, context) => PlanEditing.AddDelay(run, extra, context));
@@ -546,26 +574,30 @@ internal sealed partial class FMain
     }
 
     /// <summary>
-    ///     Výluka koľaje v intervale - vlaky, ktoré koľaj v tom čase držia, sa presunú na voľnú koľaj.
+    ///     Výluka koľaje v intervale - vlaky, ktoré koľaj v tom čase držia, sa presunú na voľnú koľaj. Pri viacerých
+    ///     staniciach platí v aktuálnej stanici.
     /// </summary>
     private void CloseTrack()
     {
-        if (_engine?.Runs is not { } runs || _gvd is null)
+        if (_engine is null || _station is not { } station || StationRuns(station) is not { } runs)
             return;
 
-        using var dialog = new FTrackClosure(_gvd.Tracks, runs, _engine.VirtualTime, SelectedRuns().FirstOrDefault()?.Track);
+        var selected = SelectedRuns().FirstOrDefault(run => ReferenceEquals(run.Station, station));
+        using var dialog = new FTrackClosure(station.Tracks, runs, _engine.VirtualTime, selected?.Track);
+        if (IsMultiStation)
+            dialog.Text = Texts.F(Resources.Main_DialogAtStation, dialog.Text, StationName(station));
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Track is not { } closed)
             return;
 
         var affected = dialog.Affected;
-        var candidates = TrackClosure.Candidates(_gvd.Tracks, closed, _excludedTracks);
+        var candidates = TrackClosure.Candidates(station.Tracks, closed, ExcludedTracks(station));
         var failed = _engine.Edit(affected, (run, context) => TrackClosure.MoveOff(run, runs, candidates, context));
 
         foreach (var run in affected.Where(run => !failed.ContainsKey(run)))
-            AppendLog(LogKind.Info, Texts.F(Resources.Log_ClosureMoved, run.Train.Number, closed.Key, run.Track?.Key));
+            AppendStationLog(LogKind.Info, station, Texts.F(Resources.Log_ClosureMoved, run.Train.Number, closed.Key, run.Track?.Key));
         ReportFailures(failed);
-        AppendLog(LogKind.Info, Texts.F(Resources.Log_Closure, closed.Key, dialog.From, dialog.To, affected.Count - failed.Count,
-            affected.Count));
+        AppendStationLog(LogKind.Info, station, Texts.F(Resources.Log_Closure, closed.Key, dialog.From, dialog.To,
+            affected.Count - failed.Count, affected.Count));
     }
 
     /// <summary>
@@ -579,7 +611,7 @@ internal sealed partial class FMain
             var message = new GtnMessage
             {
                 Type = GtnMessageType.Transfer,
-                StationField = StationField,
+                StationField = StationField(run.Station),
                 TrainNumber = run.Train.Number,
                 Time = DateTime.Now,
                 TransferKind = kind

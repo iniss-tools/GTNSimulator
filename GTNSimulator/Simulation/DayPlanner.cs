@@ -1,6 +1,7 @@
 ﻿using GVDEditor.Domain.Entities;
 using GTNSimulator.Data;
 using GTNSimulator.Properties;
+using GTNSimulator.Tools;
 
 namespace GTNSimulator.Simulation;
 
@@ -10,17 +11,27 @@ namespace GTNSimulator.Simulation;
 /// </summary>
 public sealed class DayPlanner
 {
-    private readonly GvdData _gvd;
+    private readonly GvdStations _stations;
     private readonly SimulationOptions _options;
 
     /// <summary>
-    ///     Vytvorí plánovač nad grafikonom.
+    ///     Vytvorí plánovač nad grafikonom jednej stanice.
     /// </summary>
     /// <param name="gvd">Načítaný grafikon.</param>
     /// <param name="options">Nastavenia simulácie.</param>
     public DayPlanner(GvdData gvd, SimulationOptions options)
+        : this(new GvdStations(gvd ?? throw new ArgumentNullException(nameof(gvd))), options)
     {
-        _gvd = gvd ?? throw new ArgumentNullException(nameof(gvd));
+    }
+
+    /// <summary>
+    ///     Vytvorí plánovač nad stanicami grafikonu.
+    /// </summary>
+    /// <param name="stations">Simulované stanice.</param>
+    /// <param name="options">Nastavenia simulácie.</param>
+    public DayPlanner(GvdStations stations, SimulationOptions options)
+    {
+        _stations = stations ?? throw new ArgumentNullException(nameof(stations));
         _options = options ?? throw new ArgumentNullException(nameof(options));
 
         _options.Validate();
@@ -38,7 +49,7 @@ public sealed class DayPlanner
     ///     rovnako ako si ho vyberá INISS. Server INISS2 páruje aj podľa pravidelného času, takže vlaky s rovnakým
     ///     číslom v inom čase sú rôzne jazdy.
     /// </remarks>
-    public IReadOnlyList<Train> SkippedDuplicates { get; private set; } = new List<Train>();
+    public IReadOnlyList<SkippedTrain> SkippedDuplicates { get; private set; } = [];
 
     /// <summary>
     ///     Autobusy, ktoré posledné plánovanie vynechalo - viď <see cref="GvdData.IsBus" />.
@@ -47,45 +58,43 @@ public sealed class DayPlanner
     ///     INISS pri párovaní správy s vlakom preskakuje vlaky druhu <c>Bus</c>, takže by každú správu o nich
     ///     odmietol s <c>train … not found</c>. Vlak s rovnakým číslom, ktorý autobusom nie je, sa ďalej páruje.
     /// </remarks>
-    public IReadOnlyList<Train> SkippedBuses { get; private set; } = new List<Train>();
+    public IReadOnlyList<SkippedTrain> SkippedBuses { get; private set; } = [];
 
     /// <summary>
     ///     Naplánuje jeden deň. Rovnaký deň a rovnaký <see cref="SimulationOptions.Seed" /> dajú vždy rovnaký
     ///     výsledok.
     /// </summary>
+    /// <remarks>
+    ///     Pri viacerých staniciach patrí do dňa každý vlak, ktorý v ten deň ide niektorou stanicou, a to vo všetkých
+    ///     staniciach svojej trasy - aj tých pred polnocou a po nej. Meškanie sa vylosuje v prvej stanici trasy a ďalšie
+    ///     stanice z neho vychádzajú (<see cref="DelayModel.NextLineDelay" />). Každá jazda vlaku má vlastný generátor
+    ///     náhody odvodený zo seedu a z jazdy, takže pridanie stanice zmení len vlaky, ktoré ňou idú, a vlak cez polnoc
+    ///     má v pláne oboch dní rovnaké meškanie. Jedna stanica sa plánuje rovnako ako predtým.
+    /// </remarks>
     /// <param name="day">Deň, ktorý sa má naplánovať.</param>
     /// <returns>Jazdy vlakov zoradené podľa prvej udalosti.</returns>
     public IReadOnlyList<TrainRun> Plan(DateTime day)
     {
+        var buses = new List<SkippedTrain>();
+        var duplicates = new List<SkippedTrain>();
+
+        var runs = _stations.IsMultiple ? PlanStations(day, buses, duplicates) : PlanStation(day, buses, duplicates);
+
+        SkippedBuses = buses;
+        SkippedDuplicates = duplicates;
+
+        return runs;
+    }
+
+    private List<TrainRun> PlanStation(DateTime day, List<SkippedTrain> buses, List<SkippedTrain> duplicates)
+    {
+        var station = _stations.First;
         var random = new Random(_options.Seed);
         var delays = new DelayModel(_options, random);
-        var allocator = new TrackAllocator(_gvd.Tracks, _options.ExcludedTrackKeys);
+        var allocator = CreateAllocator(station);
 
-        if (allocator.Tracks.Count == 0)
-            throw new InvalidOperationException(
-                Resources.Error_NoTrackLeft);
-
-        var trains = _gvd.TrainsOn(day).OrderBy(train => train.ID).ToList();
-
-        SkippedBuses = trains.Where(GvdData.IsBus).ToList();
-
-        var byNumber = trains
-            .Where(train => !GvdData.IsBus(train))
-            .GroupBy(train => _gvd.IsIniss2 ? (train.Number, train.Arrival, train.Departure) : (train.Number, null, null))
-            .ToList();
-
-        SkippedDuplicates = byNumber.SelectMany(group => group.Skip(1)).ToList();
-
-        var runs = byNumber
-            .Select(group => group.First())
-            .Select(train => new TrainRun(train, GvdData.ArrivalOn(train, day), GvdData.DepartureOn(train, day))
-            {
-                ArrivalNumber = _gvd.ArrivalNumber(train),
-                DepartureNumber = _gvd.DepartureNumber(train),
-                Iniss2 = _gvd.IsIniss2
-            })
-            .Where(run => run.PlannedArrival.HasValue || run.PlannedDeparture.HasValue)
-            .OrderBy(run => run.PlannedArrival ?? run.PlannedDeparture)
+        var runs = Candidates(station, day, buses, duplicates)
+            .OrderBy(run => run.FirstPlanned)
             .ThenBy(run => run.Train.ID)
             .ToList();
 
@@ -93,13 +102,164 @@ public sealed class DayPlanner
         {
             AssignDelays(run, delays);
             AssignDelayReason(run, random);
-            AssignTrack(run, _gvd.TrackOn(run.Train, day), allocator, random);
+            AssignTrack(run, station.TrackOn(run.Train, day), allocator, random);
 
             run.Drawn = run.Current;
             run.ResetEvents(RunEvents.Build(run, _options));
         }
 
         return runs;
+    }
+
+    private List<TrainRun> PlanStations(DateTime day, List<SkippedTrain> buses, List<SkippedTrain> duplicates)
+    {
+        var allocators = _stations.ToDictionary(station => station, CreateAllocator);
+        var journeys = new Dictionary<TrainJourney, List<TrainRun>>();
+
+        // vlak cez polnoc ide niektorymi stanicami den pred alebo po planovanom dni
+        foreach (var station in _stations)
+        foreach (var offset in new[] { -1, 0, 1 })
+        {
+            var stationDay = day.AddDays(offset);
+            var main = offset == 0;
+
+            foreach (var run in Candidates(station, stationDay, main ? buses : null, main ? duplicates : null))
+            {
+                var journey = station.Iniss2!.Journey(run.Train, stationDay);
+                if (!journeys.TryGetValue(journey, out var calls))
+                    journeys[journey] = calls = [];
+
+                calls.Add(run);
+            }
+        }
+
+        var chains = journeys
+            .Where(pair => pair.Value.Exists(run => run.StationDay == day))
+            .Select(pair => (Journey: pair.Key, Runs: pair.Value
+                .OrderBy(run => run.Station.Iniss2!.StopIndex(run.Train))
+                .ThenBy(run => _stations.IndexOf(run.Station))
+                .ToList()))
+            .OrderBy(chain => chain.Runs[0].FirstPlanned)
+            .ThenBy(chain => _stations.IndexOf(chain.Runs[0].Station))
+            .ThenBy(chain => chain.Runs[0].Train.ID)
+            .ToList();
+
+        foreach (var (journey, runs) in chains)
+        {
+            var random = new Random(JourneySeed(_options.Seed, journey));
+            var delays = new DelayModel(_options, random);
+            TrainRun? previous = null;
+
+            foreach (var run in runs)
+            {
+                if (previous is null)
+                {
+                    AssignDelays(run, delays);
+                }
+                else
+                {
+                    previous.Next = run;
+                    run.Previous = previous;
+                    AssignLineDelays(run, previous, delays);
+                }
+
+                AssignDelayReason(run, random);
+                AssignTrack(run, run.Station.TrackOn(run.Train, run.StationDay), allocators[run.Station], random);
+
+                run.Drawn = run.Current;
+                run.ResetEvents(RunEvents.Build(run, _options));
+                previous = run;
+            }
+        }
+
+        return chains
+            .SelectMany(chain => chain.Runs)
+            .OrderBy(run => run.FirstPlanned)
+            .ThenBy(run => _stations.IndexOf(run.Station))
+            .ThenBy(run => run.Train.ID)
+            .ToList();
+    }
+
+    /// <summary>
+    ///     Jazdy vlakov stanice v deň - bez autobusov a dvojitých čísel, ktoré sa zapíšu do zoznamov, ak sú zadané.
+    /// </summary>
+    private static List<TrainRun> Candidates(GvdData station, DateTime day, List<SkippedTrain>? buses, List<SkippedTrain>? duplicates)
+    {
+        var trains = station.TrainsOn(day).OrderBy(train => train.ID).ToList();
+
+        buses?.AddRange(trains.Where(GvdData.IsBus).Select(train => new SkippedTrain(train, station)));
+
+        var byNumber = trains
+            .Where(train => !GvdData.IsBus(train))
+            .GroupBy(train => station.IsIniss2 ? (train.Number, train.Arrival, train.Departure) : (train.Number, null, null))
+            .ToList();
+
+        duplicates?.AddRange(byNumber.SelectMany(group => group.Skip(1)).Select(train => new SkippedTrain(train, station)));
+
+        return byNumber
+            .Select(group => group.First())
+            .Select(train => new TrainRun(station, train, day, GvdData.ArrivalOn(train, day), GvdData.DepartureOn(train, day))
+            {
+                ArrivalNumber = station.ArrivalNumber(train),
+                DepartureNumber = station.DepartureNumber(train),
+                Iniss2 = station.IsIniss2
+            })
+            .Where(run => run.PlannedArrival.HasValue || run.PlannedDeparture.HasValue)
+            .ToList();
+    }
+
+    private TrackAllocator CreateAllocator(GvdData station)
+    {
+        var allocator = new TrackAllocator(station.Tracks, _options.ExcludedTracksOf(station.StationId));
+
+        if (allocator.Tracks.Count == 0)
+            throw new InvalidOperationException(
+                _stations.IsMultiple ? Texts.F(Resources.Error_NoTrackLeftIn, station.Info.ThisStation.Name) : Resources.Error_NoTrackLeft);
+
+        return allocator;
+    }
+
+    /// <summary>
+    ///     Seed generátora jazdy vlaku - závisí len od seedu simulácie a od jazdy, nie od ostatných vlakov a staníc.
+    /// </summary>
+    private static int JourneySeed(int seed, TrainJourney journey)
+    {
+        var hash = Mix((uint)seed);
+        hash = Mix(hash ^ (uint)journey.Train);
+        hash = Mix(hash ^ (uint)journey.Variant);
+        hash = Mix(hash ^ (uint)journey.Run.DayNumber);
+
+        return (int)(hash & int.MaxValue);
+    }
+
+    // SplitMix64 - stabilny medzi behmi programu, na rozdiel od GetHashCode
+    private static ulong Mix(ulong value)
+    {
+        unchecked
+        {
+            value += 0x9E3779B97F4A7C15;
+            value = (value ^ (value >> 30)) * 0xBF58476D1CE4E5B9;
+            value = (value ^ (value >> 27)) * 0x94D049BB133111EB;
+            return value ^ (value >> 31);
+        }
+    }
+
+    /// <summary>
+    ///     Meškanie v ďalšej stanici trasy - z meškania, s ktorým vlak opustil predchádzajúcu.
+    /// </summary>
+    private static void AssignLineDelays(TrainRun run, TrainRun previous, DelayModel delays)
+    {
+        var delay = delays.NextLineDelay(previous.LastDelay, run.FirstPlanned - previous.LastPlanned);
+
+        if (!run.PlannedArrival.HasValue)
+        {
+            run.DepartureDelay = delay;
+            return;
+        }
+
+        run.ArrivalDelay = delay;
+        if (run.PlannedDeparture.HasValue)
+            run.DepartureDelay = delays.NextDepartureDelay(delay, run.PlannedDeparture.Value - run.PlannedArrival.Value);
     }
 
     private static void AssignDelays(TrainRun run, DelayModel delays)

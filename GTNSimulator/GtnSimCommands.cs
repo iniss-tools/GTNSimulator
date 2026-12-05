@@ -11,6 +11,7 @@ internal static class GtnSimCommands
 {
     public static CommandInfo OpenGvd => new("OpenGvd", Resources.Cmd_OpenGvd, Shortcut.CtrlO);
     public static CommandInfo ReloadGvd => new("ReloadGvd", Resources.Cmd_ReloadGvd, Shortcut.CtrlR);
+    public static CommandInfo Stations => new("Stations", Resources.Cmd_Stations, Shortcut.None);
     public static CommandInfo OpenScenario => new("OpenScenario", Resources.Cmd_OpenScenario, Shortcut.CtrlShiftO);
     public static CommandInfo SaveScenario => new("SaveScenario", Resources.Cmd_SaveScenario, Shortcut.CtrlS);
     public static CommandInfo Tracks => new("Tracks", Resources.Cmd_Tracks, Shortcut.None);
@@ -58,7 +59,7 @@ internal static class GtnSimCommands
     /// </summary>
     public static IReadOnlyList<CommandInfo> All =>
     [
-        OpenGvd, ReloadGvd, OpenScenario, SaveScenario, Tracks, Connect, Plan, Start, Pause, Stop, Jump, Now, SendToIniss,
+        OpenGvd, ReloadGvd, Stations, OpenScenario, SaveScenario, Tracks, Connect, Plan, Start, Pause, Stop, Jump, Now, SendToIniss,
         SendNext, SendEntryRoute, SendReason, SendArrival, SendExitRoute, SendDeparture, Transfer, ExpressTransfer,
         AddDelay, TrackClosure, Suppress, Revert, ManualMessage, TrackDiagram, HideFinished, Follow, Find, TopMost, ShowLog, ResetLayout,
         AppSettings, Docs,

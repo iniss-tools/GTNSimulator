@@ -79,14 +79,16 @@ internal sealed partial class FMain : ExForm
     /// </summary>
     private void CreateCommands()
     {
-        Func<bool> gvd = () => _gvd is not null;
+        Func<bool> gvd = () => _stations is not null;
         Func<bool> plan = () => _engine?.Timeline is not null;
         Func<bool> selection = () => plan() && SelectedRuns().Count > 0;
         // server INISS2 prijima len spravy o pohybe vlaku
-        Func<bool> iniss3Selection = () => selection() && _gvd is { IsIniss2: false };
+        Func<bool> iniss3Selection = () => selection() && _stations is { IsIniss2: false };
+        // scenar viacerych stanic zatial nie je
 
         _commands.Add(GtnSimCommands.OpenGvd, ChooseGvd).Bind(tsmimOpenGvd, tssbOpenGvd);
         _commands.Add(GtnSimCommands.ReloadGvd, () => LoadGvd(_gvdDir!), () => _gvdDir is not null).Bind(tsmimReloadGvd, tsbReloadGvd);
+        _commands.Add(GtnSimCommands.Stations, ChooseStations, () => _stations is { IsIniss2: true }).Bind(tsmimStations);
         _commands.Add(GtnSimCommands.OpenScenario, OpenScenario, gvd).Bind(tsmimOpenScenario, tsbOpenScenario);
         _commands.Add(GtnSimCommands.SaveScenario, SaveScenario, plan).Bind(tsmimSaveScenario, tsbSaveScenario);
         _commands.Add(GtnSimCommands.Tracks, ShowTracks, gvd).Bind(tsmimTracks, tsbTracks);
@@ -298,9 +300,9 @@ internal sealed partial class FMain : ExForm
     }
 
     private void UpdateTitle() =>
-        Text = _gvd is null
-            ? Resources.Main_Title
-            : Texts.F(Resources.Main_TitleStation, _gvd.Info.ThisStation.Name, _gvd.StationId);
+        Text = _stations is null ? Resources.Main_Title
+            : _stations.IsMultiple ? Texts.F(Resources.Main_TitleStations, _stations.Iniss2!.Group, StationsText(_stations.Count))
+            : Texts.F(Resources.Main_TitleStation, StationName(_stations.First), _stations.First.StationId);
 
     #endregion
 
@@ -369,8 +371,10 @@ internal sealed partial class FMain : ExForm
         if (path is null && Config.Startup == StartupType.LastProject)
             path = AppRegistry.GetLastProject();
 
+        // chyby vyberu stanic z prikazoveho riadka ukaze RunCommandLine spolu s ostatnymi
+        _startupErrors = [];
         if (!string.IsNullOrWhiteSpace(path) && Directory.Exists(path))
-            LoadGvd(path);
+            LoadStations(path, false, _commandLine.Stations ?? ScenarioStations(_commandLine.Scenario));
 
         ApplyDiagramVisible();
 
@@ -387,6 +391,10 @@ internal sealed partial class FMain : ExForm
         var errors = args.Errors.ToList();
         if (args.Gvd is { } gvd && !Directory.Exists(gvd))
             errors.Add(Texts.F(Resources.Args_GvdMissing, gvd));
+        if (args.Stations is not null && _stations is not { IsIniss2: true })
+            errors.Add(Resources.Args_StationNotIniss2);
+        errors.AddRange(_startupErrors ?? []);
+        _startupErrors = null;
         if (errors.Count > 0)
             Utils.ShowWarning(Texts.F(Resources.Args_Errors, string.Join(Environment.NewLine, errors)));
 
@@ -409,10 +417,11 @@ internal sealed partial class FMain : ExForm
 
         if (args.Scenario is { } scenario)
         {
-            if (_gvd is null)
+            if (_stations is null)
                 AppendLog(LogKind.Warning, Texts.F(Resources.Args_NoGvd, scenario));
             else
-                OpenScenario(scenario);
+                // stanice zadane prepinacom --station scenar nemeni
+                OpenScenario(scenario, args.Stations is null);
         }
         else if (args.Now)
         {

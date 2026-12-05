@@ -126,6 +126,20 @@ public sealed class SimulationOptions
     public ISet<string> ExcludedTrackKeys { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    ///     Kľúče vylúčených koľají jednotlivých staníc, keď sa simuluje viac staníc naraz. Kľúčom je identifikátor
+    ///     stanice; stanica, ktorá tu nie je, berie <see cref="ExcludedTrackKeys" />.
+    /// </summary>
+    public IDictionary<int, ISet<string>> StationExcludedTrackKeys { get; set; } = new Dictionary<int, ISet<string>>();
+
+    /// <summary>
+    ///     Kľúče koľají, na ktoré simulátor v stanici nesmie postaviť vlak.
+    /// </summary>
+    /// <param name="stationId">Identifikátor stanice.</param>
+    /// <returns>Kľúče vylúčených koľají.</returns>
+    public ISet<string> ExcludedTracksOf(int stationId) =>
+        StationExcludedTrackKeys.TryGetValue(stationId, out var keys) ? keys : ExcludedTrackKeys;
+
+    /// <summary>
     ///     Skontroluje, či sú nastavenia zmysluplné.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Ak je niektoré nastavenie mimo povoleného rozsahu.</exception>

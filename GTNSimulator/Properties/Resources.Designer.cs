@@ -465,6 +465,33 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Načítaný grafikon {0}: {1}..
+        /// </summary>
+        internal static string Log_StationsLoaded {
+            get {
+                return ResourceManager.GetString("Log_StationsLoaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stanica {0} (pole stanice {1}): {2} vlakov, {3} koľají..
+        /// </summary>
+        internal static string Log_StationLoaded {
+            get {
+                return ResourceManager.GetString("Log_StationLoaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        internal static string Log_AtStation {
+            get {
+                return ResourceManager.GetString("Log_AtStation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Dôvody meškania sa nepodarilo načítať: {0}.
         /// </summary>
         internal static string Log_ReasonsFailed {
@@ -672,6 +699,15 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to V stanici {0} nezostala žiadna koľaj, na ktorú by sa dal postaviť vlak. Skontrolujte vylúčené koľaje..
+        /// </summary>
+        internal static string Error_NoTrackLeftIn {
+            get {
+                return ResourceManager.GetString("Error_NoTrackLeftIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Neznámy druh udalosti {0}..
         /// </summary>
         internal static string Error_UnknownEventKind {
@@ -848,6 +884,42 @@ namespace GTNSimulator.Properties {
         internal static string Error_Iniss2UnknownStation {
             get {
                 return ResourceManager.GetString("Error_Iniss2UnknownStation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stanice {0} a {1} sú z rôznych grafikonov. Naraz sa dajú simulovať len stanice jedného grafikonu..
+        /// </summary>
+        internal static string Error_Iniss2OtherGrafikon {
+            get {
+                return ResourceManager.GetString("Error_Iniss2OtherGrafikon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nie je zvolená žiadna stanica..
+        /// </summary>
+        internal static string Error_NoStations {
+            get {
+                return ResourceManager.GetString("Error_NoStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stanica {0} je zvolená dvakrát..
+        /// </summary>
+        internal static string Error_StationTwice {
+            get {
+                return ResourceManager.GetString("Error_StationTwice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Viac staníc naraz sa dá simulovať len na serveri INISS2..
+        /// </summary>
+        internal static string Error_StationsNotIniss2 {
+            get {
+                return ResourceManager.GetString("Error_StationsNotIniss2", resourceCulture);
             }
         }
         
@@ -1032,6 +1104,33 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Vybrané {0} z {1}.
+        /// </summary>
+        internal static string Choose_Count {
+            get {
+                return ResourceManager.GetString("Choose_Count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        internal static string Choose_StationItem {
+            get {
+                return ResourceManager.GetString("Choose_StationItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}), zastávka.
+        /// </summary>
+        internal static string Choose_StopItem {
+            get {
+                return ResourceManager.GetString("Choose_StopItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to zmena.
         /// </summary>
         internal static string Source_Changed {
@@ -1181,6 +1280,15 @@ namespace GTNSimulator.Properties {
         internal static string Cmd_ReloadGvd {
             get {
                 return ResourceManager.GetString("Cmd_ReloadGvd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stanice.
+        /// </summary>
+        internal static string Cmd_Stations {
+            get {
+                return ResourceManager.GetString("Cmd_Stations", resourceCulture);
             }
         }
         
@@ -1717,6 +1825,33 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Scenár patrí staniciam {0}, simulujú sa stanice {1}..
+        /// </summary>
+        internal static string Log_ScenarioOtherStations {
+            get {
+                return ResourceManager.GetString("Log_ScenarioOtherStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vynechané zmeny staníc, ktoré sa nesimulujú: {0}..
+        /// </summary>
+        internal static string Log_ScenarioOtherStationChanges {
+            get {
+                return ResourceManager.GetString("Log_ScenarioOtherStationChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Načítané stanice scenára: {0}..
+        /// </summary>
+        internal static string Log_ScenarioStations {
+            get {
+                return ResourceManager.GetString("Log_ScenarioStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scenár uložený do {0}, ručných zmien: {1}..
         /// </summary>
         internal static string Log_ScenarioSaved {
@@ -1888,6 +2023,15 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        internal static string Main_ScenarioStationsName {
+            get {
+                return ResourceManager.GetString("Main_ScenarioStationsName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scenár dňa (*.gtn)|*.gtn|Všetky súbory (*.*)|*.*.
         /// </summary>
         internal static string Main_ScenarioFilter {
@@ -1935,6 +2079,24 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} · {1} vlakov · {2}: {3} z {4} koľají.
+        /// </summary>
+        internal static string Main_StatusStations {
+            get {
+                return ResourceManager.GetString("Main_StatusStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} Stanice a pole stanice v správach: {1} Platnosť {2:dd.MM.yyyy} - {3:dd.MM.yyyy}.
+        /// </summary>
+        internal static string Main_StatusStationsTip {
+            get {
+                return ResourceManager.GetString("Main_StatusStationsTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ďalšia {0:HH:mm:ss} {1} {2}.
         /// </summary>
         internal static string Main_StatusNext {
@@ -1958,6 +2120,78 @@ namespace GTNSimulator.Properties {
         internal static string Main_TitleStation {
             get {
                 return ResourceManager.GetString("Main_TitleStation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GTNSimulator - {0} ({1}).
+        /// </summary>
+        internal static string Main_TitleStations {
+            get {
+                return ResourceManager.GetString("Main_TitleStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Všetky stanice.
+        /// </summary>
+        internal static string Main_AllStations {
+            get {
+                return ResourceManager.GetString("Main_AllStations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 stanica.
+        /// </summary>
+        internal static string Main_StationsOne {
+            get {
+                return ResourceManager.GetString("Main_StationsOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} stanice.
+        /// </summary>
+        internal static string Main_StationsFew {
+            get {
+                return ResourceManager.GetString("Main_StationsFew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} staníc.
+        /// </summary>
+        internal static string Main_StationsMany {
+            get {
+                return ResourceManager.GetString("Main_StationsMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        internal static string Main_StationWithField {
+            get {
+                return ResourceManager.GetString("Main_StationWithField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        internal static string Main_RunAtStation {
+            get {
+                return ResourceManager.GetString("Main_RunAtStation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} - {1}.
+        /// </summary>
+        internal static string Main_DialogAtStation {
+            get {
+                return ResourceManager.GetString("Main_DialogAtStation", resourceCulture);
             }
         }
         
@@ -2058,6 +2292,15 @@ namespace GTNSimulator.Properties {
         internal static string EditError_NoFreeTrack {
             get {
                 return ResourceManager.GetString("EditError_NoFreeTrack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vlak by prišiel skôr, než odišiel z predchádzajúcej stanice..
+        /// </summary>
+        internal static string EditError_BeforePrevious {
+            get {
+                return ResourceManager.GetString("EditError_BeforePrevious", resourceCulture);
             }
         }
         
@@ -2185,6 +2428,33 @@ namespace GTNSimulator.Properties {
         internal static string Args_GvdMissing {
             get {
                 return ResourceManager.GetString("Args_GvdMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prepínač --station platí len pre grafikon INISS2..
+        /// </summary>
+        internal static string Args_StationNotIniss2 {
+            get {
+                return ResourceManager.GetString("Args_StationNotIniss2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prepínač --station: priečinok {0} má viac grafikonov, zadajte priečinok jedného z nich..
+        /// </summary>
+        internal static string Args_StationGrafikons {
+            get {
+                return ResourceManager.GetString("Args_StationGrafikons", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stanica {0} nie je v grafikone {1}..
+        /// </summary>
+        internal static string Args_StationMissing {
+            get {
+                return ResourceManager.GetString("Args_StationMissing", resourceCulture);
             }
         }
         

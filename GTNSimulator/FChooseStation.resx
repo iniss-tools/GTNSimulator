@@ -127,19 +127,19 @@
     <value>8, 8</value>
   </data>
   <data name="lHint.MaximumSize" type="System.Drawing.Size, System.Drawing">
-    <value>344, 0</value>
+    <value>384, 0</value>
   </data>
   <data name="lHint.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 0, 0, 6</value>
   </data>
   <data name="lHint.Size" type="System.Drawing.Size, System.Drawing">
-    <value>340, 19</value>
+    <value>380, 32</value>
   </data>
   <data name="lHint.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
   </data>
   <data name="lHint.Text" xml:space="preserve">
-    <value>Vyberte stanicu, ktorú chcete simulovať.</value>
+    <value>Zaškrtnite stanice, ktorým má simulátor posielať správy GTN. Zastávky správy neposielajú, koľaj a udalosť im dosadí server.</value>
   </data>
   <data name="&gt;&gt;lHint.Name" xml:space="preserve">
     <value>lHint</value>
@@ -151,31 +151,235 @@
     <value>$this</value>
   </data>
   <data name="&gt;&gt;lHint.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>4</value>
   </data>
-  <data name="lbStations.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
-    <value>Fill</value>
+  <data name="flowGroup.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
   </data>
-  <data name="lbStations.Location" type="System.Drawing.Point, System.Drawing">
-    <value>8, 27</value>
+  <data name="flowGroup.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
   </data>
-  <data name="lbStations.Size" type="System.Drawing.Size, System.Drawing">
-    <value>344, 184</value>
+  <data name="flowGroup.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 40</value>
   </data>
-  <data name="lbStations.TabIndex" type="System.Int32, mscorlib">
+  <data name="flowGroup.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 6</value>
+  </data>
+  <data name="flowGroup.Size" type="System.Drawing.Size, System.Drawing">
+    <value>384, 33</value>
+  </data>
+  <data name="flowGroup.TabIndex" type="System.Int32, mscorlib">
     <value>1</value>
   </data>
-  <data name="&gt;&gt;lbStations.Name" xml:space="preserve">
-    <value>lbStations</value>
+  <data name="&gt;&gt;flowGroup.Name" xml:space="preserve">
+    <value>flowGroup</value>
   </data>
-  <data name="&gt;&gt;lbStations.Type" xml:space="preserve">
-    <value>ExControls.ExListBox, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  <data name="&gt;&gt;flowGroup.Type" xml:space="preserve">
+    <value>System.Windows.Forms.FlowLayoutPanel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;lbStations.Parent" xml:space="preserve">
+  <data name="&gt;&gt;flowGroup.Parent" xml:space="preserve">
     <value>$this</value>
   </data>
-  <data name="&gt;&gt;lbStations.ZOrder" xml:space="preserve">
+  <data name="&gt;&gt;flowGroup.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="lGroup.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lGroup.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="lGroup.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 7</value>
+  </data>
+  <data name="lGroup.Size" type="System.Drawing.Size, System.Drawing">
+    <value>52, 13</value>
+  </data>
+  <data name="lGroup.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
+  </data>
+  <data name="lGroup.Text" xml:space="preserve">
+    <value>Grafikon:</value>
+  </data>
+  <data name="&gt;&gt;lGroup.Name" xml:space="preserve">
+    <value>lGroup</value>
+  </data>
+  <data name="&gt;&gt;lGroup.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lGroup.Parent" xml:space="preserve">
+    <value>flowGroup</value>
+  </data>
+  <data name="&gt;&gt;lGroup.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="cbGroup.Location" type="System.Drawing.Point, System.Drawing">
+    <value>61, 3</value>
+  </data>
+  <data name="cbGroup.Size" type="System.Drawing.Size, System.Drawing">
+    <value>220, 21</value>
+  </data>
+  <data name="cbGroup.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;cbGroup.Name" xml:space="preserve">
+    <value>cbGroup</value>
+  </data>
+  <data name="&gt;&gt;cbGroup.Type" xml:space="preserve">
+    <value>ExControls.ExComboBox, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;cbGroup.Parent" xml:space="preserve">
+    <value>flowGroup</value>
+  </data>
+  <data name="&gt;&gt;cbGroup.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="clbStations.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="clbStations.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 73</value>
+  </data>
+  <data name="clbStations.Size" type="System.Drawing.Size, System.Drawing">
+    <value>384, 250</value>
+  </data>
+  <data name="clbStations.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;clbStations.Name" xml:space="preserve">
+    <value>clbStations</value>
+  </data>
+  <data name="&gt;&gt;clbStations.Type" xml:space="preserve">
+    <value>ExControls.ExCheckedListBox, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;clbStations.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;clbStations.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="flowSelect.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="flowSelect.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Bottom</value>
+  </data>
+  <data name="flowSelect.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 323</value>
+  </data>
+  <data name="flowSelect.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 6, 0, 0</value>
+  </data>
+  <data name="flowSelect.Size" type="System.Drawing.Size, System.Drawing">
+    <value>384, 29</value>
+  </data>
+  <data name="flowSelect.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;flowSelect.Name" xml:space="preserve">
+    <value>flowSelect</value>
+  </data>
+  <data name="&gt;&gt;flowSelect.Type" xml:space="preserve">
+    <value>System.Windows.Forms.FlowLayoutPanel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;flowSelect.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;flowSelect.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="bAll.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="bAll.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="bAll.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="bAll.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="bAll.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>75, 0</value>
+  </data>
+  <data name="bAll.Text" xml:space="preserve">
+    <value>Všetky okrem zastávok</value>
+  </data>
+  <data name="&gt;&gt;bAll.Name" xml:space="preserve">
+    <value>bAll</value>
+  </data>
+  <data name="&gt;&gt;bAll.Type" xml:space="preserve">
+    <value>ExControls.ExButton, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;bAll.Parent" xml:space="preserve">
+    <value>flowSelect</value>
+  </data>
+  <data name="&gt;&gt;bAll.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="bNone.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="bNone.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="bNone.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="bNone.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="bNone.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>75, 0</value>
+  </data>
+  <data name="bNone.Text" xml:space="preserve">
+    <value>Žiadna</value>
+  </data>
+  <data name="&gt;&gt;bNone.Name" xml:space="preserve">
+    <value>bNone</value>
+  </data>
+  <data name="&gt;&gt;bNone.Type" xml:space="preserve">
+    <value>ExControls.ExButton, ExControls, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;bNone.Parent" xml:space="preserve">
+    <value>flowSelect</value>
+  </data>
+  <data name="&gt;&gt;bNone.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="lCount.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lCount.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="lCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>200, 12</value>
+  </data>
+  <data name="lCount.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>8, 0, 3, 0</value>
+  </data>
+  <data name="lCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>0, 13</value>
+  </data>
+  <data name="lCount.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="lCount.Text" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="&gt;&gt;lCount.Name" xml:space="preserve">
+    <value>lCount</value>
+  </data>
+  <data name="&gt;&gt;lCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lCount.Parent" xml:space="preserve">
+    <value>flowSelect</value>
+  </data>
+  <data name="&gt;&gt;lCount.ZOrder" xml:space="preserve">
+    <value>2</value>
   </data>
   <data name="flowButtons.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -187,16 +391,16 @@
     <value>RightToLeft</value>
   </data>
   <data name="flowButtons.Location" type="System.Drawing.Point, System.Drawing">
-    <value>8, 211</value>
+    <value>8, 352</value>
   </data>
   <data name="flowButtons.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 8, 0, 0</value>
   </data>
   <data name="flowButtons.Size" type="System.Drawing.Size, System.Drawing">
-    <value>344, 41</value>
+    <value>384, 40</value>
   </data>
   <data name="flowButtons.TabIndex" type="System.Int32, mscorlib">
-    <value>2</value>
+    <value>4</value>
   </data>
   <data name="&gt;&gt;flowButtons.Name" xml:space="preserve">
     <value>flowButtons</value>
@@ -208,7 +412,7 @@
     <value>$this</value>
   </data>
   <data name="&gt;&gt;flowButtons.ZOrder" xml:space="preserve">
-    <value>1</value>
+    <value>2</value>
   </data>
   <data name="bCancel.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -271,16 +475,16 @@
     <value>1</value>
   </data>
   <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
-    <value>360, 260</value>
+    <value>400, 400</value>
   </data>
   <data name="$this.MinimumSize" type="System.Drawing.Size, System.Drawing">
-    <value>300, 220</value>
+    <value>340, 320</value>
   </data>
   <data name="$this.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>8, 8, 8, 8</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Výber stanice</value>
+    <value>Výber staníc</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>FChooseStation</value>

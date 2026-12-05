@@ -34,6 +34,43 @@ public sealed class Iniss2Source
     public Func<DateOnly, string> GtnLogFile { get; }
 
     /// <summary>
+    ///     Názov grafikonu, do ktorého stanica patrí.
+    /// </summary>
+    public string Group => _timetable.Group.Name;
+
+    /// <summary>
+    ///     Stanica je zastávka - viď <see cref="Iniss2Station.IsStop" />.
+    /// </summary>
+    public bool IsStop => _timetable.Station.Flags.HasFlag(DirListItemFlags.Stop);
+
+    /// <summary>
+    ///     Vráti jazdu vlaku po trase, ku ktorej patrí zastavenie v zadaný deň.
+    /// </summary>
+    /// <param name="train">Vlak.</param>
+    /// <param name="day">Deň, keď vlak ide stanicou.</param>
+    /// <returns>Jazda vlaku.</returns>
+    public TrainJourney Journey(Train train, DateTime day)
+    {
+        ArgumentNullException.ThrowIfNull(train);
+
+        var entry = _calls[train.ID];
+
+        return new TrainJourney(entry.GrafikonTrain, entry.Variant, DateOnly.FromDateTime(day).AddDays(-entry.DayOffset));
+    }
+
+    /// <summary>
+    ///     Vráti poradie zastavenia v trase varianty. Podľa neho idú zastavenia jednej jazdy za sebou.
+    /// </summary>
+    /// <param name="train">Vlak.</param>
+    /// <returns>Index bodu trasy.</returns>
+    public int StopIndex(Train train)
+    {
+        ArgumentNullException.ThrowIfNull(train);
+
+        return _calls[train.ID].Call.Index;
+    }
+
+    /// <summary>
     ///     Vráti číslo vlaku pri príchode.
     /// </summary>
     /// <param name="train">Vlak.</param>

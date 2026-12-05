@@ -12,7 +12,7 @@ public static class TrackClosure
     /// <summary>
     ///     Jazdy, ktorých sa výluka týka - posielajú sa o nich správy, ešte neskončili a koľaj držia v intervale.
     /// </summary>
-    /// <param name="runs">Jazdy dňa.</param>
+    /// <param name="runs">Jazdy dňa v stanici, v ktorej je výluka.</param>
     /// <param name="closed">Vylúčená koľaj.</param>
     /// <param name="from">Začiatok výluky.</param>
     /// <param name="to">Koniec výluky.</param>
@@ -55,7 +55,7 @@ public static class TrackClosure
     ///     Presunie jazdu z vylúčenej koľaje na prvú koľaj, ktorá je počas jej obsadenia voľná.
     /// </summary>
     /// <param name="run">Jazda na vylúčenej koľaji.</param>
-    /// <param name="runs">Všetky jazdy dňa - podľa nich sa zisťuje, či je koľaj voľná.</param>
+    /// <param name="runs">Všetky jazdy dňa - podľa jázd v stanici vlaku sa zisťuje, či je koľaj voľná.</param>
     /// <param name="candidates">Koľaje z <see cref="Candidates" />.</param>
     /// <param name="context">Kontext zmeny.</param>
     /// <returns>Dôvod, prečo sa jazda presunúť nedala, alebo <see cref="PlanEditError.None" />.</returns>
@@ -74,7 +74,7 @@ public static class TrackClosure
             return PlanEditError.StandingOnTrack;
 
         var target = candidates.FirstOrDefault(track => runs.All(other =>
-            ReferenceEquals(other, run) || other.Suppressed || other.Track?.Key != track.Key ||
+            ReferenceEquals(other, run) || !ReferenceEquals(other.Station, run.Station) || other.Suppressed || other.Track?.Key != track.Key ||
             other.OccupiedTo <= run.OccupiedFrom || run.OccupiedTo <= other.OccupiedFrom));
 
         return target is null ? PlanEditError.NoFreeTrack : PlanEditing.SetTrack(run, target, context);

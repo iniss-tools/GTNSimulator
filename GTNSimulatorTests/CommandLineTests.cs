@@ -78,6 +78,7 @@ public class CommandLineTests
     [DataRow("--seed", "-1")]
     [DataRow("--port", "70000")]
     [DataRow("--host", " ")]
+    [DataRow("--station", " , ")]
     public void Parse_BadValue_IsSkippedAndReported(string name, string value)
     {
         var args = Parse(name, value, "--plan");
@@ -90,7 +91,20 @@ public class CommandLineTests
         Assert.IsNull(args.Seed);
         Assert.IsNull(args.Port);
         Assert.IsNull(args.Host);
+        Assert.IsNull(args.Stations);
     }
+
+    [TestMethod]
+    public void Parse_Station_RepeatedOrSeparatedByComma()
+    {
+        var args = Parse("--station", "01 Lipovec, 5400020", "--station=all", "--station", "5400020");
+
+        CollectionAssert.AreEqual(new[] { "01 Lipovec", "5400020", "all" }, args.Stations!.Tokens.ToList());
+        Assert.AreEqual(0, args.Errors.Count);
+    }
+
+    [TestMethod]
+    public void Parse_WithoutStation_KeepsStationsUnset() => Assert.IsNull(Parse(@"C:\Server\Data\2030", "--plan").Stations);
 
     [TestMethod]
     public void Parse_MissingValue_DoesNotTakeNextOption()

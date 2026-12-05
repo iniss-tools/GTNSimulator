@@ -36,6 +36,7 @@
             this.tsmimOpenGvd = new ToolsCore.Icons.IconToolStripMenuItem();
             this.tsmimRecentGvd = new ToolsCore.Icons.IconToolStripMenuItem();
             this.tsmimReloadGvd = new ToolsCore.Icons.IconToolStripMenuItem();
+            this.tsmimStations = new ToolsCore.Icons.IconToolStripMenuItem();
             this.tssFile1 = new System.Windows.Forms.ToolStripSeparator();
             this.tsmimOpenScenario = new ToolsCore.Icons.IconToolStripMenuItem();
             this.tsmimSaveScenario = new ToolsCore.Icons.IconToolStripMenuItem();
@@ -120,6 +121,8 @@
             this.toolStripPlan = new System.Windows.Forms.ToolStrip();
             this.tslSearch = new ToolsCore.Icons.IconToolStripLabel();
             this.tstbSearch = new System.Windows.Forms.ToolStripTextBox();
+            this.tslStation = new ToolsCore.Icons.IconToolStripLabel();
+            this.tscbStation = new ExControls.ExToolStripComboBox();
             this.tsbHideFinished = new ToolsCore.Icons.IconToolStripButton();
             this.tsbFollow = new ToolsCore.Icons.IconToolStripButton();
             this.tssPlan1 = new System.Windows.Forms.ToolStripSeparator();
@@ -143,6 +146,7 @@
             this.cState = new System.Windows.Forms.DataGridViewImageColumn();
             this.cTrain = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.cType = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.cStation = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.cRouting = new System.Windows.Forms.DataGridViewImageColumn();
             this.cArrival = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.cArrivalDelay = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -275,6 +279,7 @@
             this.tsmimOpenGvd,
             this.tsmimRecentGvd,
             this.tsmimReloadGvd,
+            this.tsmimStations,
             this.tssFile1,
             this.tsmimOpenScenario,
             this.tsmimSaveScenario,
@@ -302,6 +307,12 @@
             resources.ApplyResources(this.tsmimReloadGvd, "tsmimReloadGvd");
             this.tsmimReloadGvd.IconName = "arrow-reset";
             this.tsmimReloadGvd.Name = "tsmimReloadGvd";
+            // 
+            // tsmimStations
+            // 
+            resources.ApplyResources(this.tsmimStations, "tsmimStations");
+            this.tsmimStations.IconName = "building";
+            this.tsmimStations.Name = "tsmimStations";
             // 
             // tssFile1
             // 
@@ -849,6 +860,8 @@
             this.toolStripPlan.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.tslSearch,
             this.tstbSearch,
+            this.tslStation,
+            this.tscbStation,
             this.tsbHideFinished,
             this.tsbFollow,
             this.tssPlan1,
@@ -876,6 +889,19 @@
             resources.ApplyResources(this.tstbSearch, "tstbSearch");
             this.tstbSearch.TextChanged += new System.EventHandler(this.tstbSearch_TextChanged);
             this.tstbSearch.Name = "tstbSearch";
+            // 
+            // tslStation
+            // 
+            resources.ApplyResources(this.tslStation, "tslStation");
+            this.tslStation.IconName = "building";
+            this.tslStation.Name = "tslStation";
+            // 
+            // tscbStation
+            // 
+            resources.ApplyResources(this.tscbStation, "tscbStation");
+            this.tscbStation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.tscbStation.SelectedIndexChanged += new System.EventHandler(this.tscbStation_SelectedIndexChanged);
+            this.tscbStation.Name = "tscbStation";
             // 
             // tsbHideFinished
             // 
@@ -1031,6 +1057,7 @@
             this.cState,
             this.cTrain,
             this.cType,
+            this.cStation,
             this.cRouting,
             this.cArrival,
             this.cArrivalDelay,
@@ -1076,6 +1103,13 @@
             this.cType.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.cType.ReadOnly = true;
             this.cType.Name = "cType";
+            // 
+            // cStation
+            // 
+            resources.ApplyResources(this.cStation, "cStation");
+            this.cStation.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.cStation.ReadOnly = true;
+            this.cStation.Name = "cStation";
             // 
             // cRouting
             // 
@@ -1659,6 +1693,7 @@
         private ToolsCore.Icons.IconToolStripMenuItem tsmimOpenGvd;
         private ToolsCore.Icons.IconToolStripMenuItem tsmimRecentGvd;
         private ToolsCore.Icons.IconToolStripMenuItem tsmimReloadGvd;
+        private ToolsCore.Icons.IconToolStripMenuItem tsmimStations;
         private System.Windows.Forms.ToolStripSeparator tssFile1;
         private ToolsCore.Icons.IconToolStripMenuItem tsmimOpenScenario;
         private ToolsCore.Icons.IconToolStripMenuItem tsmimSaveScenario;
@@ -1743,6 +1778,8 @@
         private System.Windows.Forms.ToolStrip toolStripPlan;
         private ToolsCore.Icons.IconToolStripLabel tslSearch;
         private System.Windows.Forms.ToolStripTextBox tstbSearch;
+        private ToolsCore.Icons.IconToolStripLabel tslStation;
+        private ExControls.ExToolStripComboBox tscbStation;
         private ToolsCore.Icons.IconToolStripButton tsbHideFinished;
         private ToolsCore.Icons.IconToolStripButton tsbFollow;
         private System.Windows.Forms.ToolStripSeparator tssPlan1;
@@ -1766,6 +1803,7 @@
         private System.Windows.Forms.DataGridViewImageColumn cState;
         private System.Windows.Forms.DataGridViewTextBoxColumn cTrain;
         private System.Windows.Forms.DataGridViewTextBoxColumn cType;
+        private System.Windows.Forms.DataGridViewTextBoxColumn cStation;
         private System.Windows.Forms.DataGridViewImageColumn cRouting;
         private System.Windows.Forms.DataGridViewTextBoxColumn cArrival;
         private System.Windows.Forms.DataGridViewTextBoxColumn cArrivalDelay;

@@ -76,6 +76,7 @@ internal static class Texts
         PlanEditError.NotPending => Resources.EditError_NotPending,
         PlanEditError.StandingOnTrack => Resources.EditError_StandingOnTrack,
         PlanEditError.NoFreeTrack => Resources.EditError_NoFreeTrack,
+        PlanEditError.BeforePrevious => Resources.EditError_BeforePrevious,
         _ => ""
     };
 

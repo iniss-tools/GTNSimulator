@@ -13,7 +13,8 @@ namespace GTNSimulator.DocScreenshots;
 ///     <list type="bullet">
 ///         <item><c>--out</c> – kam uložiť PNG; predvolene <c>iniss-tools-docs\static\img\gtnsimulator</c>.</item>
 ///         <item><c>--work</c> – kde zostaviť fiktívnu inštaláciu INISS; predvolene <c>C:\INISS</c> (cesta je vidno v okne).
-///             Existujúci priečinok bez značky <c>.docshots</c> sa nezmaže.</item>
+///             Fiktívny server INISS2 vznikne vedľa v priečinku <c>INISS2</c>. Existujúci priečinok bez značky
+///             <c>.docshots</c> sa nezmaže.</item>
 ///         <item><c>--only</c> – len snímky, ktorých cesta obsahuje daný text.</item>
 ///         <item><c>--timeout</c> – po koľkých minútach sa harness ukončí, ak ho zablokuje modálne okno (predvolene 5).</item>
 ///         <item><c>--check</c> – navyše skontroluje úpravy v tabuľke (zápis do buniek) a výsledok vypíše.</item>
@@ -57,12 +58,13 @@ internal static class Program
         {
             InitApp();
             var gvdDir = Demo.Build(options.WorkDir, log);
+            var iniss2Dir = Iniss2Demo.Build(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(options.WorkDir))!, "INISS2"), log);
 
             var shots = 0;
             foreach (var theme in options.Themes)
             {
                 SetTheme(theme);
-                shots += new Shots(options, theme, log).Run(gvdDir);
+                shots += new Shots(options, theme, log).Run(gvdDir, iniss2Dir);
             }
 
             log.Add($"hotovo: {shots} snímok do {options.OutDir}");

@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using GVDEditor.Domain.Entities;
 
 namespace GTNSimulator.Simulation;
 
@@ -9,10 +8,23 @@ namespace GTNSimulator.Simulation;
 public sealed record RunChange
 {
     /// <summary>
-    ///     Číslo vlaku. Simulátor posiela na jedno číslo len jednu jazdu, takže jazdu jednoznačne určuje.
+    ///     Číslo vlaku. V jednej stanici simulátor posiela na jedno číslo len jednu jazdu, takže jazdu jednoznačne určuje.
     /// </summary>
     [JsonPropertyName("train")]
     public string Train { get; init; } = "";
+
+    /// <summary>
+    ///     Identifikátor stanice jazdy - len v scenári viacerých staníc.
+    /// </summary>
+    [JsonPropertyName("station")]
+    public int? Station { get; init; }
+
+    /// <summary>
+    ///     Plánovaný príchod jazdy do stanice, ak vlak v stanici nezačína, inak plánovaný odchod - len v scenári
+    ///     viacerých staníc. Rozlíši jazdy toho istého vlaku v stanici, napríklad nočného vlaku dvakrát za deň.
+    /// </summary>
+    [JsonPropertyName("planned")]
+    public DateTime? Planned { get; init; }
 
     /// <summary>
     ///     Meškanie na príchode v sekundách.
@@ -67,16 +79,33 @@ public sealed record RunChange
     }
 
     /// <summary>
+    ///     Zmena jazdy v scenári viacerých staníc - aj so stanicou a plánovaným časom.
+    /// </summary>
+    /// <param name="run">Jazda vlaku.</param>
+    /// <returns>Zmena.</returns>
+    public static RunChange AtStation(TrainRun run) =>
+        Of(run) with { Station = run.Station.StationId, Planned = run.FirstPlanned };
+
+    /// <summary>
+    ///     Zmena patrí jazde. Bez stanice v zmene rozhoduje <paramref name="station" />, bez plánovaného času stačí číslo vlaku.
+    /// </summary>
+    /// <param name="run">Jazda vlaku.</param>
+    /// <param name="station">Stanica zmeny bez vlastnej stanice, <see langword="null" /> = ktorákoľvek.</param>
+    /// <returns><see langword="true" />, ak ide o ten istý vlak v tej istej stanici.</returns>
+    internal bool Matches(TrainRun run, int? station) =>
+        run.Train.Number == Train && ((Station ?? station) is not { } id || run.Station.StationId == id);
+
+    /// <summary>
     ///     Prenesie zmenu na jazdu. Koľaj a dôvod idú pred meškaniami, meškanie na odchode až po príchode, aby sa
     ///     nevrátilo posunom príchodu.
     /// </summary>
-    internal PlanEditError ApplyTo(TrainRun run, IReadOnlyList<Track> tracks, PlanEditContext context)
+    internal PlanEditError ApplyTo(TrainRun run, PlanEditContext context)
     {
         var error = PlanEditError.None;
 
         if (Track is not null)
         {
-            var track = tracks.FirstOrDefault(candidate => candidate.Key == Track);
+            var track = run.Station.Tracks.FirstOrDefault(candidate => candidate.Key == Track);
             error = Worst(error, track is null ? PlanEditError.TrackUnusable : PlanEditing.SetTrack(run, track, context));
         }
 

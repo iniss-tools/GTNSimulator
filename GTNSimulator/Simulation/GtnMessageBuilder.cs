@@ -10,9 +10,9 @@ namespace GTNSimulator.Simulation;
 public sealed class GtnMessageBuilder
 {
     /// <summary>
-    ///     Vytvorí staviteľa správ pre stanicu.
+    ///     Vytvorí staviteľa správ. Správa nesie číslo stanice svojej jazdy (<see cref="TrainRun.Station" />).
     /// </summary>
-    /// <param name="stationId">Identifikátor stanice z grafikonu (napr. 5613600).</param>
+    /// <param name="stationId">Identifikátor prvej stanice z grafikonu (napr. 5613600).</param>
     /// <param name="lineTrack">Traťová koľaj, ktorá ide v odchode; <see langword="null" /> alebo prázdna = odchod
     ///     bez nej - viď <see cref="SimulationOptions.SendLineTrack" />.</param>
     public GtnMessageBuilder(int stationId, string? lineTrack = null)
@@ -28,12 +28,12 @@ public sealed class GtnMessageBuilder
     public string? LineTrack { get; }
 
     /// <summary>
-    ///     Identifikátor stanice z grafikonu.
+    ///     Identifikátor prvej stanice z grafikonu.
     /// </summary>
     public int StationId { get; }
 
     /// <summary>
-    ///     Pole stanice tak, ako ide do každej správy.
+    ///     Pole prvej stanice tak, ako ide do správy.
     /// </summary>
     public string StationField { get; }
 
@@ -51,7 +51,7 @@ public sealed class GtnMessageBuilder
 
         var message = new GtnMessage
         {
-            StationField = StationField,
+            StationField = run.Station.StationId == StationId ? StationField : StationCodec.Encode(run.Station.StationId),
             TrainNumber = arriving ? run.ArrivalNumber : run.DepartureNumber,
             Time = simEvent.Time,
             Track = simEvent.Track?.Key ?? ""

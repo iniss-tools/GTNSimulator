@@ -189,6 +189,160 @@ public class Iniss2GvdReaderTests
     }
 
     [TestMethod]
+    public void FindStations_KnowsNumberAndStop()
+    {
+        Write("DirList.xml", """<DL><g n="2030"><i s="5400010" d="01 Lipovec" /><i s="5400020" d="02 Horany" f="ZASTAVKA" /></g></DL>""");
+        Write(@"2030\02 Horany\SR70.TXT", "5400020\r\n");
+        Write(@"2030\02 Horany\PositionsDef.xml", "<POZICE />");
+
+        var stations = Iniss2GvdReader.FindStations(_serverDir)!;
+
+        Assert.AreEqual((5400010, false), (stations[0].Number, stations[0].IsStop));
+        Assert.AreEqual((5400020, true), (stations[1].Number, stations[1].IsStop));
+    }
+
+    private string HoranyDir => Path.Combine(DataDir, "2030", "02 Horany");
+
+    /// <summary>
+    ///     Grafikon s dvoma stanicami: Lipovec a za ním Horany. Vlak 2002 ide oboma, nočný 9009 príde do Horian po polnoci.
+    /// </summary>
+    private GvdStations ReadTwoStations()
+    {
+        Write("DirList.xml", """<DL><g n="2030"><i s="5400010" d="01 Lipovec" /><i s="5400015" d="02 Horany" f="ZASTAVKA" /></g></DL>""");
+        Write(@"2030\02 Horany\SR70.TXT", "5400015\r\n");
+        Write(@"2030\02 Horany\PositionsDef.xml", """<POZICE><pos k="3" n="3" /></POZICE>""");
+        Write(@"2030\02 Horany\Positions.xml", """<POZICESPOJU><pos cv="2002" p="3" /></POZICESPOJU>""");
+        Write(@"2030\GV.XML", """
+            <GV f="1" l="C">
+              <s>5400010</s>
+              <s>5400015</s>
+              <v o="2030-01-07" d="2030-01-20">
+                <v jd="jede v 1-5">
+                  <z c="5400005" o="480" dcv="1001" dv="Os" />
+                  <z c="5400010" p="500" o="510" f="Z" dcv="2002" dv="Sp" />
+                  <z c="5400015" p="520" o="522" f="Z" />
+                  <z c="5400020" p="540" />
+                </v>
+                <v>
+                  <z c="5400005" o="600" dcv="1001" dv="Os" />
+                  <z c="5400010" p="620" o="630" f="Z" dcv="2002" dv="Sp" />
+                  <z c="5400015" p="640" f="Z" />
+                </v>
+              </v>
+              <v o="2030-01-07" d="2030-01-20">
+                <v>
+                  <z c="5400010" o="1430" f="Z" dcv="9009" dv="R" />
+                  <z c="5400015" p="10" cp="1" f="Z" />
+                </v>
+              </v>
+            </GV>
+            """);
+
+        return Iniss2GvdReader.ReadMany([StationDir, HoranyDir]);
+    }
+
+    [TestMethod]
+    public void ReadMany_KeepsOrderAndServerSettings()
+    {
+        var stations = ReadTwoStations();
+
+        Assert.IsTrue(stations.IsMultiple);
+        Assert.IsTrue(stations.IsIniss2);
+        CollectionAssert.AreEqual(new[] { 5400010, 5400015 }, stations.Select(station => station.StationId).ToList());
+        Assert.AreEqual(1090, stations.Iniss2?.GtnPort);
+        Assert.AreEqual("2030", stations[1].Iniss2?.Group);
+        Assert.IsFalse(stations[0].Iniss2!.IsStop);
+        Assert.IsTrue(stations[1].Iniss2!.IsStop);
+        Assert.AreSame(stations[1], stations.Find(5400015));
+        Assert.IsNull(stations.Find(5400020));
+    }
+
+    [TestMethod]
+    public void ReadMany_SameJourneyInBothStations()
+    {
+        var stations = ReadTwoStations();
+        var (lipovec, horany) = (stations[0], stations[1]);
+        var first = lipovec.Trains.First(train => train.Number == "2002");
+        var next = horany.Trains.First(train => train.Number == "2002");
+
+        Assert.AreEqual(lipovec.Iniss2!.Journey(first, Monday), horany.Iniss2!.Journey(next, Monday));
+        Assert.IsLessThan(horany.Iniss2.StopIndex(next), lipovec.Iniss2.StopIndex(first));
+        Assert.AreEqual("3", horany.TrackOn(next, Monday)?.Key);
+    }
+
+    [TestMethod]
+    public void ReadMany_VariantsAreDifferentJourneys()
+    {
+        var lipovec = ReadTwoStations()[0];
+        var trains = lipovec.Trains.Where(train => train.Number == "2002").ToList();
+
+        Assert.HasCount(2, trains);
+        Assert.AreNotEqual(lipovec.Iniss2!.Journey(trains[0], Monday), lipovec.Iniss2.Journey(trains[1], Monday));
+    }
+
+    [TestMethod]
+    public void ReadMany_NightTrainKeepsDayOfRun()
+    {
+        var stations = ReadTwoStations();
+        var (lipovec, horany) = (stations[0], stations[1]);
+        var start = lipovec.Trains.Single(train => train.Number == "9009");
+        var end = horany.Trains.Single(train => train.Number == "9009");
+
+        Assert.IsTrue(lipovec.RunsOn(start, Monday));
+        Assert.IsTrue(horany.RunsOn(end, Monday.AddDays(1)), "do Horian pride po polnoci");
+
+        var journey = lipovec.Iniss2!.Journey(start, Monday);
+        Assert.AreEqual(journey, horany.Iniss2!.Journey(end, Monday.AddDays(1)));
+        Assert.AreEqual(DateOnly.FromDateTime(Monday), journey.Run);
+    }
+
+    [TestMethod]
+    public void ReadMany_SingleStationReadsAsBefore()
+    {
+        ReadTwoStations();
+
+        var single = Iniss2GvdReader.Read(HoranyDir);
+
+        Assert.AreEqual(5400015, single.StationId);
+        CollectionAssert.AreEqual(new[] { "2002", "2002", "9009" }, single.Trains.Select(train => train.Number).ToList());
+    }
+
+    [TestMethod]
+    public void ReadMany_RepeatedDirectoryIsReadOnce()
+    {
+        ReadTwoStations();
+
+        Assert.HasCount(1, Iniss2GvdReader.ReadMany([StationDir, StationDir + Path.DirectorySeparatorChar]));
+    }
+
+    [TestMethod]
+    public void ReadMany_StationsOfOtherGrafikonAreRejected()
+    {
+        ReadTwoStations();
+        Write(@"2031\02 Horany\PositionsDef.xml", "<POZICE />");
+
+        Assert.ThrowsExactly<FormatException>(() => Iniss2GvdReader.ReadMany([StationDir, Path.Combine(DataDir, "2031", "02 Horany")]));
+    }
+
+    [TestMethod]
+    public void ReadMany_NoStationIsRejected()
+    {
+        Assert.ThrowsExactly<ArgumentException>(() => Iniss2GvdReader.ReadMany([]));
+    }
+
+    [TestMethod]
+    public void GvdStations_Iniss3HasOneStation()
+    {
+        var stations = new GvdStations(SimulationFixture.Gvd);
+
+        Assert.IsFalse(stations.IsMultiple);
+        Assert.IsFalse(stations.IsIniss2);
+        Assert.IsNull(stations.Iniss2);
+        Assert.ThrowsExactly<ArgumentException>(() => new GvdStations([SimulationFixture.Gvd, SimulationFixture.Gvd]));
+        Assert.ThrowsExactly<ArgumentException>(() => new GvdStations([SimulationFixture.Gvd, Read()]));
+    }
+
+    [TestMethod]
     public void Read_FillsStationAndServerSettings()
     {
         var gvd = Read();

@@ -36,7 +36,7 @@ internal sealed class MainWindow : IDisposable
 
     public Form Form { get; }
 
-    private Data.GvdData Gvd => (Data.GvdData)Field("_gvd")!;
+    private Data.GvdData Gvd => ((Data.GvdStations)Field("_stations")!).First;
 
     private SimulationEngine? Engine => (SimulationEngine?)Field("_engine");
 

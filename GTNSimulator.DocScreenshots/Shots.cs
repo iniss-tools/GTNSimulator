@@ -12,7 +12,7 @@ internal sealed class Shots(Program.Options options, string theme, List<string> 
 
     private int _count;
 
-    public int Run(string gvdDir)
+    public int Run(string gvdDir, string iniss2Dir)
     {
         using var main = new MainWindow(gvdDir);
 
@@ -43,6 +43,15 @@ internal sealed class Shots(Program.Options options, string theme, List<string> 
         Dialog("plan/pridat-meskanie", () => MainWindow.CreateDialog("GTNSimulator.FAddDelay", 2, Day.AddHours(9).AddMinutes(15)));
         Dialog("plan/kolaje", main.CreateTracks);
         Dialog("plan/vyluka-kolaje", () => main.CreateTrackClosure(Day));
+
+        // viac stanic servera INISS2
+        Dialog("prve-kroky/vyber-stanic", () => MultiStationWindow.CreateChooseStation(iniss2Dir));
+        const string multi = "prve-kroky/viac-stanic";
+        if (options.Only is null || multi.Contains(options.Only, StringComparison.Ordinal))
+        {
+            using var window = new MultiStationWindow(iniss2Dir);
+            Shot(multi, window.Form, () => window.PrepareDay(Iniss2Demo.Day));
+        }
 
         return _count;
     }

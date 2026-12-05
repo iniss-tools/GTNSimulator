@@ -66,7 +66,7 @@ internal sealed partial class FMain
     /// <summary>
     ///     Typy správ na výber. Server INISS2 prijíma len správy o pohybe vlaku.
     /// </summary>
-    private IEnumerable<GtnMessageType> ManualTypes() => _gvd is { IsIniss2: true }
+    private IEnumerable<GtnMessageType> ManualTypes() => _stations is { IsIniss2: true }
         ? GtnMessageType.GetValues().Where(type => type != GtnMessageType.DelayReason && type != GtnMessageType.Transfer)
         : GtnMessageType.GetValues();
 
@@ -101,37 +101,55 @@ internal sealed partial class FMain
     /// </summary>
     private void FillManualFromGvd()
     {
-        if (_gvd is null)
+        if (_stations is null)
             return;
 
         _manualUpdating = true;
 
-        tbManualStation.Text = StationField;
-
-        var trains = _gvd.Trains.Select(train => train.Number).Distinct()
+        var trains = _stations.SelectMany(station => station.Trains).Select(train => train.Number).Distinct()
             .OrderBy(number => number, StringComparer.OrdinalIgnoreCase).ToArray();
         cbManualTrain.Items.Clear();
         cbManualTrain.Items.AddRange(trains);
         if (cbManualTrain.Text.Length == 0 && trains.Length != 0)
             cbManualTrain.Text = trains[0];
 
-        var tracks = UsableTracks().Select(track => track.Key).ToArray();
-        cbManualTrack.Items.Clear();
-        cbManualTrack.Items.Add("");
-        cbManualTrack.Items.AddRange(tracks);
-
-        if (cbManualTrack.Text.Length == 0 && tracks.Length != 0)
-            cbManualTrack.Text = tracks[0];
-
         FillManualChoices();
 
         _manualUpdating = false;
 
         // bez pravidelneho casu server INISS2 spravu zahodi
-        if (_gvd.IsIniss2)
+        if (_stations.IsIniss2)
             cbManualRegular.Checked = true;
 
+        FillManualStation();
         UpdateManualFields();
+    }
+
+    /// <summary>
+    ///     Pole stanice a koľaje ručnej správy podľa aktuálnej stanice.
+    /// </summary>
+    private void FillManualStation()
+    {
+        if (_station is not { } station)
+            return;
+
+        _manualUpdating = true;
+
+        tbManualStation.Text = StationField(station);
+
+        var tracks = UsableTracks(station).Select(track => track.Key).ToArray();
+        var track = cbManualTrack.Text;
+        cbManualTrack.Items.Clear();
+        cbManualTrack.Items.Add("");
+        cbManualTrack.Items.AddRange(tracks);
+
+        // rucne napisana kolaj ostava, kolaj inej stanice by v spravach nedavala zmysel
+        cbManualTrack.Text = track.Length > 0 && (!IsMultiStation || tracks.Contains(track, StringComparer.Ordinal)) ? track
+            : tracks.Length != 0 ? tracks[0]
+            : "";
+
+        _manualUpdating = false;
+
         UpdateManualPreview();
     }
 

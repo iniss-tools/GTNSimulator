@@ -193,6 +193,15 @@
   <data name="Log_GvdLoaded" xml:space="preserve">
     <value>Načítaný grafikon {0}: {1} vlakov, {2} koľají.</value>
   </data>
+  <data name="Log_StationsLoaded" xml:space="preserve">
+    <value>Načítaný grafikon {0}: {1}.</value>
+  </data>
+  <data name="Log_StationLoaded" xml:space="preserve">
+    <value>Stanica {0} (pole stanice {1}): {2} vlakov, {3} koľají.</value>
+  </data>
+  <data name="Log_AtStation" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="Log_ReasonsFailed" xml:space="preserve">
     <value>Dôvody meškania sa nepodarilo načítať: {0}</value>
   </data>
@@ -262,6 +271,9 @@
   <data name="Error_NoTrackLeft" xml:space="preserve">
     <value>Nezostala žiadna koľaj, na ktorú by sa dal postaviť vlak - skontrolujte vylúčené koľaje.</value>
   </data>
+  <data name="Error_NoTrackLeftIn" xml:space="preserve">
+    <value>V stanici {0} nezostala žiadna koľaj, na ktorú by sa dal postaviť vlak. Skontrolujte vylúčené koľaje.</value>
+  </data>
   <data name="Error_UnknownEventKind" xml:space="preserve">
     <value>Neznámy druh udalosti {0}.</value>
   </data>
@@ -321,6 +333,18 @@
   </data>
   <data name="Error_Iniss2UnknownStation" xml:space="preserve">
     <value>Stanica {0} nie je v zozname grafikonov INISS2.</value>
+  </data>
+  <data name="Error_Iniss2OtherGrafikon" xml:space="preserve">
+    <value>Stanice {0} a {1} sú z rôznych grafikonov. Naraz sa dajú simulovať len stanice jedného grafikonu.</value>
+  </data>
+  <data name="Error_NoStations" xml:space="preserve">
+    <value>Nie je zvolená žiadna stanica.</value>
+  </data>
+  <data name="Error_StationTwice" xml:space="preserve">
+    <value>Stanica {0} je zvolená dvakrát.</value>
+  </data>
+  <data name="Error_StationsNotIniss2" xml:space="preserve">
+    <value>Viac staníc naraz sa dá simulovať len na serveri INISS2.</value>
   </data>
   <data name="Error_GvdMissing" xml:space="preserve">
     <value>Priečinok s grafikonom {0} neexistuje.</value>
@@ -382,6 +406,15 @@
   <data name="Main_ChooseGvdDir" xml:space="preserve">
     <value>Vyberte priečinok s grafikonom v priečinku DATA INISSu</value>
   </data>
+  <data name="Choose_Count" xml:space="preserve">
+    <value>Vybrané {0} z {1}</value>
+  </data>
+  <data name="Choose_StationItem" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Choose_StopItem" xml:space="preserve">
+    <value>{0} ({1}), zastávka</value>
+  </data>
   <data name="Source_Changed" xml:space="preserve">
     <value>zmena</value>
   </data>
@@ -432,6 +465,9 @@
   </data>
   <data name="Cmd_ReloadGvd" xml:space="preserve">
     <value>Načítať grafikon znova</value>
+  </data>
+  <data name="Cmd_Stations" xml:space="preserve">
+    <value>Stanice</value>
   </data>
   <data name="Cmd_OpenScenario" xml:space="preserve">
     <value>Otvoriť scenár</value>
@@ -611,6 +647,15 @@
   <data name="Log_ScenarioOtherStation" xml:space="preserve">
     <value>Scenár patrí stanici {0}, načítaný grafikon je stanice {1}.</value>
   </data>
+  <data name="Log_ScenarioOtherStations" xml:space="preserve">
+    <value>Scenár patrí staniciam {0}, simulujú sa stanice {1}.</value>
+  </data>
+  <data name="Log_ScenarioOtherStationChanges" xml:space="preserve">
+    <value>Vynechané zmeny staníc, ktoré sa nesimulujú: {0}.</value>
+  </data>
+  <data name="Log_ScenarioStations" xml:space="preserve">
+    <value>Načítané stanice scenára: {0}.</value>
+  </data>
   <data name="Log_ScenarioSaved" xml:space="preserve">
     <value>Scenár uložený do {0}, ručných zmien: {1}.</value>
   </data>
@@ -668,6 +713,9 @@
   <data name="Main_ScenarioFileName" xml:space="preserve">
     <value>{0} {1:yyyy-MM-dd}.gtn</value>
   </data>
+  <data name="Main_ScenarioStationsName" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="Main_ScenarioFilter" xml:space="preserve">
     <value>Scenár dňa (*.gtn)|*.gtn|Všetky súbory (*.*)|*.*</value>
   </data>
@@ -685,6 +733,14 @@
 Pole stanice v správach: {1}
 Platnosť {2:dd.MM.yyyy} - {3:dd.MM.yyyy}</value>
   </data>
+  <data name="Main_StatusStations" xml:space="preserve">
+    <value>{0} · {1} vlakov · {2}: {3} z {4} koľají</value>
+  </data>
+  <data name="Main_StatusStationsTip" xml:space="preserve">
+    <value>{0}
+Stanice a pole stanice v správach: {1}
+Platnosť {2:dd.MM.yyyy} - {3:dd.MM.yyyy}</value>
+  </data>
   <data name="Main_StatusNext" xml:space="preserve">
     <value>ďalšia {0:HH:mm:ss} {1} {2}</value>
   </data>
@@ -693,6 +749,30 @@ Platnosť {2:dd.MM.yyyy} - {3:dd.MM.yyyy}</value>
   </data>
   <data name="Main_TitleStation" xml:space="preserve">
     <value>GTNSimulator - {0} ({1})</value>
+  </data>
+  <data name="Main_TitleStations" xml:space="preserve">
+    <value>GTNSimulator - {0} ({1})</value>
+  </data>
+  <data name="Main_AllStations" xml:space="preserve">
+    <value>Všetky stanice</value>
+  </data>
+  <data name="Main_StationsOne" xml:space="preserve">
+    <value>1 stanica</value>
+  </data>
+  <data name="Main_StationsFew" xml:space="preserve">
+    <value>{0} stanice</value>
+  </data>
+  <data name="Main_StationsMany" xml:space="preserve">
+    <value>{0} staníc</value>
+  </data>
+  <data name="Main_StationWithField" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Main_RunAtStation" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Main_DialogAtStation" xml:space="preserve">
+    <value>{0} - {1}</value>
   </data>
   <data name="Settings_GtnLogFilter" xml:space="preserve">
     <value>Log rozhrania (GTN.LOG)|GTN.LOG|Všetky súbory (*.*)|*.*</value>
@@ -726,6 +806,9 @@ Platnosť {2:dd.MM.yyyy} - {3:dd.MM.yyyy}</value>
   </data>
   <data name="EditError_NoFreeTrack" xml:space="preserve">
     <value>Žiadna iná koľaj nie je v tom čase voľná.</value>
+  </data>
+  <data name="EditError_BeforePrevious" xml:space="preserve">
+    <value>Vlak by prišiel skôr, než odišiel z predchádzajúcej stanice.</value>
   </data>
   <data name="Log_ClosureMoved" xml:space="preserve">
     <value>Vlak {0} presunutý pre výluku z koľaje {1} na koľaj {2}.</value>
@@ -761,8 +844,10 @@ Pomoc: GTNSimulator --help</value>
   <data name="Args_Help" xml:space="preserve">
     <value>GTNSimulator [grafikon] [scenár.gtn] [prepínače]
 
-grafikon: priečinok grafikonu stanice
-scenár.gtn: scenár dňa, ktorý sa otvorí po grafikone
+grafikon: priečinok grafikonu stanice alebo grafikonu INISS2
+scenár.gtn: scenár dňa, ktorý sa otvorí po grafikone (aj so stanicami scenára)
+--station s: stanice INISS2 namiesto naposledy vybraných, číslo alebo názov priečinka,
+  viac čiarkou alebo opakovaním, all = všetky okrem zastávok
 --day dátum: deň simulácie (2026-10-20 alebo 20.10.2026)
 --from čas: čas, od ktorého sa simuluje (14:30)
 --speed n: zrýchlenie času (1 až 600)
@@ -781,6 +866,15 @@ Hodnoty z príkazového riadka platia do zatvorenia programu, nastavenia sa neme
   </data>
   <data name="Args_GvdMissing" xml:space="preserve">
     <value>Priečinok grafikonu {0} neexistuje.</value>
+  </data>
+  <data name="Args_StationNotIniss2" xml:space="preserve">
+    <value>Prepínač --station platí len pre grafikon INISS2.</value>
+  </data>
+  <data name="Args_StationGrafikons" xml:space="preserve">
+    <value>Prepínač --station: priečinok {0} má viac grafikonov, zadajte priečinok jedného z nich.</value>
+  </data>
+  <data name="Args_StationMissing" xml:space="preserve">
+    <value>Stanica {0} nie je v grafikone {1}.</value>
   </data>
   <data name="Cmd_TrackDiagram" xml:space="preserve">
     <value>Koľajový diagram</value>

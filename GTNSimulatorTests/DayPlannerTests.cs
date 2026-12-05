@@ -42,7 +42,7 @@ public class DayPlannerTests
 
         Assert.AreEqual(runs.Count, runs.Select(run => run.Train.Number).Distinct().Count());
         Assert.AreEqual(4, Run(runs, "2011").Train.ID);
-        CollectionAssert.AreEqual(new[] { 5 }, planner.SkippedDuplicates.Select(train => train.ID).ToArray());
+        CollectionAssert.AreEqual(new[] { 5 }, planner.SkippedDuplicates.Select(skipped => skipped.Train.ID).ToArray());
     }
 
     [TestMethod]
@@ -67,7 +67,7 @@ public class DayPlannerTests
             var runs = planner.Plan(SimulationFixture.FirstDay);
 
             CollectionAssert.AreEquivalent(new[] { 2, 5 }, runs.Select(run => run.Train.ID).ToArray());
-            CollectionAssert.AreEqual(new[] { 1, 4 }, planner.SkippedBuses.Select(train => train.ID).ToArray());
+            CollectionAssert.AreEqual(new[] { 1, 4 }, planner.SkippedBuses.Select(skipped => skipped.Train.ID).ToArray());
             Assert.IsEmpty(planner.SkippedDuplicates);
         }
         finally

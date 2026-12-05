@@ -29,7 +29,8 @@ internal sealed partial class FMain
             column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
         // poradie, sirku a viditelnost stlpcov si tabulka pamata sama (tahanie hlavicky, ponuka na hlavicke)
-        GridColumns.Attach(dgvPlan, "Plan", () => Config, SaveConfig);
+        // stlpec Stanica riadi pocet stanic, nie predvolene stlpce
+        GridColumns.Attach(dgvPlan, "Plan", () => Config, SaveConfig).Reset += (_, _) => UpdateStationColumn();
         UpdateGridFonts();
     }
 
@@ -51,7 +52,8 @@ internal sealed partial class FMain
 
     /// <summary>
     ///     Naplní tabuľku jazdami naplánovaného dňa. Vlaky vynechané pre dvojité číslo a autobusy sú medzi nimi
-    ///     ako sivé riadky, aby bolo vidno, prečo sa o nich nič neposiela.
+    ///     ako sivé riadky (<see cref="DataGridViewRow.Tag" /> je <see cref="SkippedTrain" />), aby bolo vidno, prečo sa
+    ///     o nich nič neposiela.
     /// </summary>
     private void FillGrid()
     {
@@ -68,29 +70,45 @@ internal sealed partial class FMain
                 return;
 
             var day = _engine.Day;
+            var stations = _engine.Stations;
             var entries = runs
-                .Select(run => (Time: run.PlannedArrival ?? run.PlannedDeparture ?? day, Run: (TrainRun?)run, Train: run.Train, Bus: false))
-                .Concat(_engine.SkippedDuplicates.Select(train => Skipped(train, false)))
-                .Concat(_engine.SkippedBuses.Select(train => Skipped(train, true)))
+                .Select(run => (Time: run.PlannedArrival ?? run.PlannedDeparture ?? day, Run: (TrainRun?)run, Skipped: (SkippedTrain?)null,
+                    Train: run.Train, Station: run.Station, Bus: false))
+                .Concat(_engine.SkippedDuplicates.Select(skipped => Skipped(skipped, false)))
+                .Concat(_engine.SkippedBuses.Select(skipped => Skipped(skipped, true)))
                 .OrderBy(entry => entry.Time)
+                .ThenBy(entry => stations.IndexOf(entry.Station))
                 .ThenBy(entry => entry.Train.ID);
+
+            // kazda stanica ma vlastne kolaje - zoznam v bunke len s kolajami stanice vlaku
+            var trackItems = IsMultiStation
+                ? stations.ToDictionary(station => station, station => TrackChoices([station], StationRuns(station)))
+                : null;
 
             foreach (var entry in entries)
             {
                 var row = dgvPlan.Rows[dgvPlan.Rows.Add()];
                 if (entry.Run is null)
                 {
-                    FillSkippedRow(row, entry.Train, day, entry.Bus);
+                    row.Tag = entry.Skipped;
+                    FillSkippedRow(row, entry.Skipped!, day, entry.Bus);
                     continue;
                 }
 
                 row.Tag = entry.Run;
                 _rowByRun[entry.Run] = row;
+                if (trackItems is not null && row.Cells[cTrack.Index] is DataGridViewComboBoxCell trackCell)
+                {
+                    trackCell.Items.Clear();
+                    trackCell.Items.AddRange(trackItems[entry.Run.Station]);
+                }
+
                 FillRow(row, entry.Run);
             }
 
-            (DateTime Time, TrainRun? Run, Train Train, bool Bus) Skipped(Train train, bool bus) =>
-                (GvdData.ArrivalOn(train, day) ?? GvdData.DepartureOn(train, day) ?? day, null, train, bus);
+            (DateTime Time, TrainRun? Run, SkippedTrain? Skipped, Train Train, GvdData Station, bool Bus) Skipped(SkippedTrain skipped, bool bus) =>
+                (GvdData.ArrivalOn(skipped.Train, day) ?? GvdData.DepartureOn(skipped.Train, day) ?? day, null, skipped, skipped.Train,
+                    skipped.Station, bus);
         }
         finally
         {
@@ -108,11 +126,7 @@ internal sealed partial class FMain
     private void FillGridChoices()
     {
         cTrack.Items.Clear();
-        foreach (var key in UsableTracks().Select(track => track.Key)
-                     .Concat(_engine?.Runs?.Select(run => run.Track?.Key ?? "") ?? [])
-                     .Where(key => key.Length > 0)
-                     .Distinct(StringComparer.Ordinal))
-            cTrack.Items.Add(key);
+        cTrack.Items.AddRange(TrackChoices(_stations ?? Enumerable.Empty<GvdData>(), _engine?.Runs));
 
         cReason.Items.Clear();
         cReason.Items.Add("");
@@ -125,14 +139,27 @@ internal sealed partial class FMain
     }
 
     /// <summary>
+    ///     Koľaje na výber v bunke - koľaje staníc, ktoré sa dajú ohlásiť, a koľaje, ktoré už jazdy majú.
+    /// </summary>
+    private static object[] TrackChoices(IEnumerable<GvdData> stations, IEnumerable<TrainRun>? runs) =>
+        stations.SelectMany(UsableTracks).Select(track => track.Key)
+            .Concat(runs?.Select(run => run.Track?.Key ?? "") ?? [])
+            .Where(key => key.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .Cast<object>()
+            .ToArray();
+
+    /// <summary>
     ///     Riadok vlaku, o ktorom sa nič neposiela - dvojité číslo alebo autobus.
     /// </summary>
-    private void FillSkippedRow(DataGridViewRow row, Train train, DateTime day, bool bus)
+    private void FillSkippedRow(DataGridViewRow row, SkippedTrain skipped, DateTime day, bool bus)
     {
+        var train = skipped.Train;
         row.Cells[cState.Index].Value = IconImages.For(dgvPlan, "status-info");
         row.Cells[cState.Index].ToolTipText = bus ? Resources.Grid_BusTip : Resources.Grid_DuplicateTip;
         row.Cells[cTrain.Index].Value = train.Number;
         row.Cells[cType.Index].Value = train.Type?.Key ?? "";
+        row.Cells[cStation.Index].Value = StationName(skipped.Station);
         row.Cells[cRouting.Index].Value = RoutingImage(train.Routing);
         row.Cells[cArrival.Index].Value = Time(GvdData.ArrivalOn(train, day));
         row.Cells[cDeparture.Index].Value = Time(GvdData.DepartureOn(train, day));
@@ -152,6 +179,7 @@ internal sealed partial class FMain
         SetCell(row, cState, StateImage(run, conflicts), StateTip(run, conflicts));
         SetCell(row, cTrain, run.Train.Number);
         SetCell(row, cType, run.Train.Type?.Key ?? "");
+        SetCell(row, cStation, StationName(run.Station));
         SetCell(row, cRouting, RoutingImage(run.Train.Routing), run.Train.Routing?.Name);
         SetCell(row, cArrival, Time(run.PlannedArrival));
         SetCell(row, cArrivalDelay, run.PlannedArrival.HasValue ? DelayFormat.Format(run.ArrivalDelay) : "");
@@ -309,7 +337,13 @@ internal sealed partial class FMain
                       number.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                       name.Contains(search, StringComparison.OrdinalIgnoreCase);
         var hidden = Config.View.HideFinished && row.Tag is TrainRun { IsFinished: true };
-        var visible = matches && !hidden;
+        var station = row.Tag switch
+        {
+            TrainRun run => run.Station,
+            SkippedTrain skipped => skipped.Station,
+            _ => null
+        };
+        var visible = matches && !hidden && InStationFilter(station);
 
         if (row.Visible == visible)
             return;
@@ -341,11 +375,12 @@ internal sealed partial class FMain
     #region Výber a úpravy v tabuľke
 
     /// <summary>
-    ///     Vybrané jazdy (riadky vynechaných dvojitých čísel sa nepočítajú).
+    ///     Vybrané jazdy (riadky vynechaných dvojitých čísel a skryté riadky sa nepočítajú).
     /// </summary>
     private List<TrainRun> SelectedRuns()
     {
         var runs = dgvPlan.SelectedRows.Cast<DataGridViewRow>()
+            .Where(row => row.Visible)
             .Select(row => row.Tag)
             .OfType<TrainRun>()
             .ToList();
@@ -358,6 +393,7 @@ internal sealed partial class FMain
 
     private void dgvPlan_SelectionChanged(object? sender, EventArgs e)
     {
+        FollowSelectedStation();
         UpdateCommandStates();
         FillManualFromSelection();
         SyncDiagramSelection();
@@ -413,7 +449,7 @@ internal sealed partial class FMain
         }
         else if (e.ColumnIndex == cTrack.Index)
         {
-            var track = UsableTracks().FirstOrDefault(candidate => candidate.Key == text);
+            var track = UsableTracks(run.Station).FirstOrDefault(candidate => candidate.Key == text);
             error = track is null
                 ? Texts.Of(PlanEditError.TrackUnusable)
                 : Message(_engine.Edit(run, (r, context) => PlanEditing.SetTrack(r, track, context)));
@@ -438,7 +474,7 @@ internal sealed partial class FMain
                 return;
 
             row.Cells[column].ErrorText = error;
-            AppendLog(LogKind.Warning, Texts.F(Resources.Log_EditFailed, run.Train.Number, error));
+            AppendLog(LogKind.Warning, Texts.F(Resources.Log_EditFailed, RunName(run), error));
         });
     }
 

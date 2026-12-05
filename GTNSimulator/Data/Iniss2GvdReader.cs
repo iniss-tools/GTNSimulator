@@ -52,7 +52,8 @@ public static class Iniss2GvdReader
 
         return DirListXml.Read(dataDir)
             .Where(group => onlyGroup is null || string.Equals(group.Name, onlyGroup, StringComparison.OrdinalIgnoreCase))
-            .SelectMany(group => group.Items.Select(item => new Iniss2Station(group.Name, item.Directory, Path.Combine(dataDir, group.Name, item.Directory))))
+            .SelectMany(group => group.Items.Select(item =>
+                new Iniss2Station(group.Name, item.Directory, Path.Combine(dataDir, group.Name, item.Directory), item.Station, item.Flags)))
             .Where(station => IsStationDir(station.Directory))
             .ToList();
     }
@@ -63,24 +64,55 @@ public static class Iniss2GvdReader
     /// <param name="stationDir">Priečinok stanice (<c>Server\Data\grafikon\stanica</c>).</param>
     /// <returns>Načítaný grafikon stanice.</returns>
     /// <exception cref="FormatException">Ak stanica nie je v zozname grafikonov.</exception>
-    public static GvdData Read(string stationDir)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(stationDir);
+    public static GvdData Read(string stationDir) => ReadMany([stationDir])[0];
 
-        var fullDir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(stationDir));
-        var groupDir = Path.GetDirectoryName(fullDir)!;
+    /// <summary>
+    ///     Načíta viac staníc jedného grafikonu naraz. Vlaky majú vo všetkých staniciach spoločný pôvod, takže
+    ///     <see cref="Iniss2Source.Journey" /> spozná zastavenia tej istej jazdy vlaku.
+    /// </summary>
+    /// <param name="stationDirs">Priečinky staníc (<c>Server\Data\grafikon\stanica</c>). Opakovaný priečinok sa načíta raz.</param>
+    /// <returns>Načítané stanice v poradí <paramref name="stationDirs" />.</returns>
+    /// <exception cref="FormatException">Ak stanica nie je v zozname grafikonov alebo sú stanice z rôznych grafikonov.</exception>
+    public static GvdStations ReadMany(IReadOnlyList<string> stationDirs)
+    {
+        ArgumentNullException.ThrowIfNull(stationDirs);
+        if (stationDirs.Count == 0)
+            throw new ArgumentException(Resources.Error_NoStations, nameof(stationDirs));
+
+        var fullDirs = stationDirs
+            .Select(dir => Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var groupDir = Path.GetDirectoryName(fullDirs[0])!;
         var dataDir = Path.GetDirectoryName(groupDir) ?? groupDir;
         var serverDir = Path.GetDirectoryName(dataDir) ?? dataDir;
-
         var groupName = Path.GetFileName(groupDir);
-        var stationName = Path.GetFileName(fullDir);
+
+        var other = fullDirs.FirstOrDefault(dir => !string.Equals(Path.GetDirectoryName(dir), groupDir, StringComparison.OrdinalIgnoreCase));
+        if (other is not null)
+            throw new FormatException(Texts.F(Resources.Error_Iniss2OtherGrafikon, Path.GetFileName(fullDirs[0]), Path.GetFileName(other)));
 
         var group = DirListXml.Read(dataDir).FirstOrDefault(candidate => string.Equals(candidate.Name, groupName, StringComparison.OrdinalIgnoreCase));
-        var item = group?.Items.FirstOrDefault(candidate => string.Equals(candidate.Directory, stationName, StringComparison.OrdinalIgnoreCase));
-        if (group is null || item is null)
-            throw new FormatException(Texts.F(Resources.Error_Iniss2UnknownStation, stationName));
+        var items = fullDirs.Select(dir =>
+        {
+            var stationName = Path.GetFileName(dir);
+            return group?.Items.FirstOrDefault(candidate => string.Equals(candidate.Directory, stationName, StringComparison.OrdinalIgnoreCase))
+                   ?? throw new FormatException(Texts.F(Resources.Error_Iniss2UnknownStation, stationName));
+        }).ToList();
 
-        var timetable = StationTimetable.Read(dataDir, group, item);
+        var timetables = StationTimetable.ReadMany(dataDir, group!, items);
+        var gtnPort = Iniss2Config.Read(dataDir).GtnPort;
+        var installation = new Iniss2Installation(serverDir);
+        // poradie vlaku v GV.XML nezavisi od toho, ktore stanice su zvolene
+        var grafikonTrains = new Dictionary<GvTrain, int>(ReferenceEqualityComparer.Instance);
+        foreach (var train in timetables[0].Trains)
+            grafikonTrains.TryAdd(train, grafikonTrains.Count);
+
+        return new GvdStations(timetables.Select(timetable => ToGvd(timetable, grafikonTrains, gtnPort, installation)));
+    }
+
+    private static GvdData ToGvd(StationTimetable timetable, Dictionary<GvTrain, int> grafikonTrains, int gtnPort, Iniss2Installation installation)
+    {
         var tracks = ReadTracks(timetable);
         var types = new List<TrainType>();
         var trains = new List<Train>();
@@ -90,17 +122,17 @@ public static class Iniss2GvdReader
         foreach (var call in timetable.Calls.Where(CanBeSimulated))
         {
             var offset = DayOffset(call);
-            var train = ToTrain(trains.Count + 1, call, offset, types);
+            var variant = IndexOf(call);
+            var train = ToTrain(trains.Count + 1, call, variant, offset, types);
 
             trains.Add(train);
             days[train.ID] = call.Train.ActiveDaysOf(call.Variant);
-            calls[train.ID] = new Iniss2TrainCall(call, offset);
+            calls[train.ID] = new Iniss2TrainCall(call, offset, grafikonTrains[call.Train], variant);
         }
 
-        var installation = new Iniss2Installation(serverDir);
-        var source = new Iniss2Source(timetable, tracks, calls, Iniss2Config.Read(dataDir).GtnPort, installation.GtnLogFile);
+        var source = new Iniss2Source(timetable, tracks, calls, gtnPort, installation.GtnLogFile);
 
-        return new GvdData(ReadInfo(item, trains), types, tracks, trains, days, source);
+        return new GvdData(ReadInfo(timetable.Station, trains), types, tracks, trains, days, source);
     }
 
     // s variantou s priznakom D server spravy neparuje, vlak bez casu alebo cisla sa nema ako ohlasit
@@ -140,7 +172,7 @@ public static class Iniss2GvdReader
         return tracks;
     }
 
-    private static Train ToTrain(int id, StationCall call, int offset, List<TrainType> types)
+    private static Train ToTrain(int id, StationCall call, int variant, int offset, List<TrainType> types)
     {
         var stops = call.Variant.Stops;
 
@@ -150,7 +182,7 @@ public static class Iniss2GvdReader
             Number = call.Number,
             Name = call.TrainName,
             Type = GetOrAddType(types, call.TrainType),
-            Variant = IndexOf(call),
+            Variant = variant,
             Routing = call.IsFirst ? Routing.Vychadzajuci : call.IsLast ? Routing.Konciaci : Routing.Prechadzajuci,
             // vo vychodzej stanici server spravu o prichode ignoruje, v cielovej spravu o odchode
             Arrival = call.IsFirst ? null : ToTime(call.Stop.Arrival),

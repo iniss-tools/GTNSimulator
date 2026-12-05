@@ -15,7 +15,6 @@ public sealed class SimulationEngine : IDisposable
     private const int TickMilliseconds = 200;
 
     private readonly object _sync = new();
-    private readonly GvdData _gvd;
     private readonly Stopwatch _clock = new();
 
     private System.Threading.Timer? _timer;
@@ -24,18 +23,33 @@ public sealed class SimulationEngine : IDisposable
     private bool _disposed;
 
     /// <summary>
-    ///     Vytvorí jadro simulátora nad grafikonom.
+    ///     Vytvorí jadro simulátora nad grafikonom jednej stanice.
     /// </summary>
     /// <param name="gvd">Načítaný grafikon.</param>
     /// <param name="options">Nastavenia simulácie.</param>
     public SimulationEngine(GvdData gvd, SimulationOptions options)
+        : this(new GvdStations(gvd ?? throw new ArgumentNullException(nameof(gvd))), options)
     {
-        _gvd = gvd ?? throw new ArgumentNullException(nameof(gvd));
+    }
+
+    /// <summary>
+    ///     Vytvorí jadro simulátora nad stanicami grafikonu.
+    /// </summary>
+    /// <param name="stations">Simulované stanice.</param>
+    /// <param name="options">Nastavenia simulácie.</param>
+    public SimulationEngine(GvdStations stations, SimulationOptions options)
+    {
+        Stations = stations ?? throw new ArgumentNullException(nameof(stations));
         Options = options ?? throw new ArgumentNullException(nameof(options));
         Options.Validate();
 
-        Messages = new GtnMessageBuilder(gvd.StationId, Options.SendLineTrack ? Options.LineTrack : null);
+        Messages = new GtnMessageBuilder(stations.First.StationId, Options.SendLineTrack ? Options.LineTrack : null);
     }
+
+    /// <summary>
+    ///     Simulované stanice.
+    /// </summary>
+    public GvdStations Stations { get; }
 
     /// <summary>
     ///     Nastavenia simulácie.
@@ -66,13 +80,13 @@ public sealed class SimulationEngine : IDisposable
     ///     Vlaky, ktoré plánovanie vynechalo, lebo v ten deň ide viac záznamov s rovnakým číslom - viď
     ///     <see cref="DayPlanner.SkippedDuplicates" />.
     /// </summary>
-    public IReadOnlyList<GVDEditor.Domain.Entities.Train> SkippedDuplicates { get; private set; } = [];
+    public IReadOnlyList<SkippedTrain> SkippedDuplicates { get; private set; } = [];
 
     /// <summary>
     ///     Autobusy, ktoré plánovanie vynechalo, lebo ich INISS so správami GTN nepáruje - viď
     ///     <see cref="DayPlanner.SkippedBuses" />.
     /// </summary>
-    public IReadOnlyList<GVDEditor.Domain.Entities.Train> SkippedBuses { get; private set; } = [];
+    public IReadOnlyList<SkippedTrain> SkippedBuses { get; private set; } = [];
 
     /// <summary>
     ///     Od kedy sa deň simuluje - skoršie udalosti sa pri plánovaní preskočili.
@@ -135,7 +149,7 @@ public sealed class SimulationEngine : IDisposable
 
             Day = day.Date;
 
-            var planner = new DayPlanner(_gvd, Options);
+            var planner = new DayPlanner(Stations, Options);
             Runs = planner.Plan(Day);
             prepare?.Invoke(Runs, new PlanEditContext(Options, Day));
             Timeline = new SimulationTimeline(Runs);
@@ -153,11 +167,11 @@ public sealed class SimulationEngine : IDisposable
 
             if (planner.SkippedDuplicates.Count > 0)
                 OnLog(Texts.F(Resources.Engine_SkippedDuplicates,
-                    string.Join(", ", planner.SkippedDuplicates.Select(train => train.Number).Distinct())));
+                    string.Join(", ", planner.SkippedDuplicates.Select(skipped => skipped.Train.Number).Distinct())));
 
             if (planner.SkippedBuses.Count > 0)
                 OnLog(Texts.F(Resources.Engine_SkippedBuses,
-                    string.Join(", ", planner.SkippedBuses.Select(train => train.Number).Distinct())));
+                    string.Join(", ", planner.SkippedBuses.Select(skipped => skipped.Train.Number).Distinct())));
         }
     }
 
@@ -248,7 +262,8 @@ public sealed class SimulationEngine : IDisposable
     }
 
     /// <summary>
-    ///     Zmení viac jázd naraz - napríklad hromadné meškanie.
+    ///     Zmení viac jázd naraz - napríklad hromadné meškanie. Zmena meškania, s ktorým vlak opúšťa stanicu, sa prenesie
+    ///     do nasledujúcich staníc trasy (<see cref="PlanEditing.Propagate" />), nie však do jázd, ktoré sa menia tiež.
     /// </summary>
     /// <param name="runs">Jazdy vlakov z <see cref="Runs" />.</param>
     /// <param name="edit">Zmena jednej jazdy.</param>
@@ -270,9 +285,12 @@ public sealed class SimulationEngine : IDisposable
                 throw new InvalidOperationException(Resources.Error_PlanFirst);
 
             var context = new PlanEditContext(Options, CurrentTime());
+            var edited = runs.Distinct().ToList();
+            var editedSet = edited.ToHashSet();
 
-            foreach (var run in runs.Distinct())
+            foreach (var run in edited)
             {
+                var before = run.LastDelay;
                 var error = edit(run, context);
                 if (error != PlanEditError.None)
                 {
@@ -282,11 +300,17 @@ public sealed class SimulationEngine : IDisposable
 
                 Timeline.Sync(run);
                 changed.Add(run);
+
+                foreach (var next in PlanEditing.Propagate(run, run.LastDelay - before, context, editedSet))
+                {
+                    Timeline.Sync(next);
+                    changed.Add(next);
+                }
             }
         }
 
         if (changed.Count > 0)
-            OnPlanChanged(changed);
+            OnPlanChanged(changed.Distinct().ToList());
 
         return failed;
     }

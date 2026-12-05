@@ -70,7 +70,7 @@ public class DayScenarioTests
 
             var replayOptions = scenario.ToOptions(Reasons, 1);
             var replay = new DayPlanner(SimulationFixture.Gvd, replayOptions).Plan(Day);
-            var failed = scenario.Apply(replay, SimulationFixture.Gvd.Tracks, new PlanEditContext(replayOptions, Day));
+            var failed = scenario.Apply(replay, new PlanEditContext(replayOptions, Day));
 
             Assert.AreEqual(0, failed.Count);
             foreach (var run in original)
@@ -96,7 +96,7 @@ public class DayScenarioTests
         var runs = new DayPlanner(SimulationFixture.Gvd, options).Plan(Day);
         var scenario = new DayScenario { Changes = [new RunChange { Train = "9999", Suppressed = true }] };
 
-        var failed = scenario.Apply(runs, SimulationFixture.Gvd.Tracks, new PlanEditContext(options, Day));
+        var failed = scenario.Apply(runs, new PlanEditContext(options, Day));
 
         Assert.AreEqual(1, failed.Count);
         Assert.AreEqual(PlanEditError.NotPending, failed[0].Error);
@@ -110,7 +110,7 @@ public class DayScenarioTests
 
         using var engine = new SimulationEngine(SimulationFixture.Gvd, scenario.ToOptions(Reasons, 1));
         engine.PlanDay(Day, Day.AddHours(10).AddMinutes(16),
-            (runs, context) => Assert.AreEqual(0, scenario.Apply(runs, SimulationFixture.Gvd.Tracks, context).Count));
+            (runs, context) => Assert.AreEqual(0, scenario.Apply(runs, context).Count));
 
         var run = Run(engine.Runs!, "2005");
         Assert.AreEqual(TimeSpan.FromSeconds(450), run.ArrivalDelay);

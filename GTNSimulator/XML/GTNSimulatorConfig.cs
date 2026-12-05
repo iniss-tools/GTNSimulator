@@ -24,6 +24,7 @@ public record GTNSimulatorConfig : ConfigBase
         Connection = original.Connection with { };
         Simulation = original.Simulation with { };
         ExcludedTracks = original.ExcludedTracks.Clone();
+        Stations = original.Stations.Clone();
         View = original.View with { };
     }
 
@@ -46,6 +47,12 @@ public record GTNSimulatorConfig : ConfigBase
     /// </summary>
     [XmlElement("ExcludedTracks")]
     public ExcludedTracks ExcludedTracks { get; set; } = new();
+
+    /// <summary>
+    ///     Naposledy vybrané stanice každého grafikonu INISS2.
+    /// </summary>
+    [XmlElement("Stations")]
+    public StationSelections Stations { get; set; } = new();
 
     /// <summary>
     ///     Zobrazenie hlavného okna.

@@ -44,13 +44,17 @@ internal sealed partial class FMain
     }
 
     /// <summary>
-    ///     Nový plán alebo grafikon - diagram sa zostaví znova a posunie na aktuálny čas.
+    ///     Nový plán, grafikon alebo iná aktuálna stanica - diagram sa zostaví znova a posunie na aktuálny čas.
     /// </summary>
     private void ResetDiagram()
     {
+        var station = _station;
         var start = _engine?.VirtualTime ?? DateTime.Today;
-        trackDiagram.SetPlan(_engine?.Day ?? DateTime.Today, _engine?.Runs, _gvd?.Tracks ?? [], _excludedTracks.ToList(), start);
+        trackDiagram.Caption = IsMultiStation && station is not null ? StationName(station) : "";
+        trackDiagram.SetPlan(_engine?.Day ?? DateTime.Today, StationRuns(station), station?.Tracks ?? [],
+            station is null ? [] : ExcludedTracks(station).ToList(), start);
         trackDiagram.SetConflicts(_conflicts);
+        SyncDiagramSelection();
         UpdateDiagramClock();
     }
 
@@ -78,12 +82,12 @@ internal sealed partial class FMain
     }
 
     /// <summary>
-    ///     Výber v tabuľke sa prenesie do diagramu.
+    ///     Výber v tabuľke sa prenesie do diagramu - len vlaky stanice, ktorú diagram ukazuje.
     /// </summary>
     private void SyncDiagramSelection()
     {
         if (!_syncingSelection)
-            trackDiagram.SetSelection(SelectedRuns());
+            trackDiagram.SetSelection(SelectedRuns().Where(run => ReferenceEquals(run.Station, _station)));
     }
 
     private void trackDiagram_SelectionChanged(object? sender, EventArgs e)

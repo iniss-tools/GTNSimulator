@@ -31,10 +31,19 @@ namespace GTNSimulator
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FChooseStation));
             this.lHint = new System.Windows.Forms.Label();
-            this.lbStations = new ExControls.ExListBox();
+            this.flowGroup = new System.Windows.Forms.FlowLayoutPanel();
+            this.lGroup = new System.Windows.Forms.Label();
+            this.cbGroup = new ExControls.ExComboBox();
+            this.clbStations = new ExControls.ExCheckedListBox();
+            this.flowSelect = new System.Windows.Forms.FlowLayoutPanel();
+            this.bAll = new ExControls.ExButton();
+            this.bNone = new ExControls.ExButton();
+            this.lCount = new System.Windows.Forms.Label();
             this.flowButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.bCancel = new ExControls.ExButton();
             this.bOk = new ExControls.ExButton();
+            this.flowGroup.SuspendLayout();
+            this.flowSelect.SuspendLayout();
             this.flowButtons.SuspendLayout();
             this.SuspendLayout();
             //
@@ -43,12 +52,60 @@ namespace GTNSimulator
             resources.ApplyResources(this.lHint, "lHint");
             this.lHint.Name = "lHint";
             //
-            // lbStations
+            // flowGroup
             //
-            resources.ApplyResources(this.lbStations, "lbStations");
-            this.lbStations.IntegralHeight = false;
-            this.lbStations.DoubleClick += new System.EventHandler(this.lbStations_DoubleClick);
-            this.lbStations.Name = "lbStations";
+            this.flowGroup.Controls.Add(this.lGroup);
+            this.flowGroup.Controls.Add(this.cbGroup);
+            resources.ApplyResources(this.flowGroup, "flowGroup");
+            this.flowGroup.WrapContents = false;
+            this.flowGroup.Name = "flowGroup";
+            //
+            // lGroup
+            //
+            resources.ApplyResources(this.lGroup, "lGroup");
+            this.lGroup.Name = "lGroup";
+            //
+            // cbGroup
+            //
+            resources.ApplyResources(this.cbGroup, "cbGroup");
+            this.cbGroup.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbGroup.SelectedIndexChanged += new System.EventHandler(this.cbGroup_SelectedIndexChanged);
+            this.cbGroup.Name = "cbGroup";
+            //
+            // clbStations
+            //
+            resources.ApplyResources(this.clbStations, "clbStations");
+            this.clbStations.CheckOnClick = true;
+            this.clbStations.IntegralHeight = false;
+            this.clbStations.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.clbStations_ItemCheck);
+            this.clbStations.Name = "clbStations";
+            //
+            // flowSelect
+            //
+            this.flowSelect.Controls.Add(this.bAll);
+            this.flowSelect.Controls.Add(this.bNone);
+            this.flowSelect.Controls.Add(this.lCount);
+            resources.ApplyResources(this.flowSelect, "flowSelect");
+            this.flowSelect.Name = "flowSelect";
+            //
+            // bAll
+            //
+            resources.ApplyResources(this.bAll, "bAll");
+            this.bAll.UseVisualStyleBackColor = true;
+            this.bAll.Click += new System.EventHandler(this.bAll_Click);
+            this.bAll.Name = "bAll";
+            //
+            // bNone
+            //
+            resources.ApplyResources(this.bNone, "bNone");
+            this.bNone.UseVisualStyleBackColor = true;
+            this.bNone.Click += new System.EventHandler(this.bNone_Click);
+            this.bNone.Name = "bNone";
+            //
+            // lCount
+            //
+            resources.ApplyResources(this.lCount, "lCount");
+            this.lCount.Name = "lCount";
             //
             // flowButtons
             //
@@ -81,14 +138,20 @@ namespace GTNSimulator
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             resources.ApplyResources(this, "$this");
-            this.Controls.Add(this.lbStations);
+            this.Controls.Add(this.clbStations);
+            this.Controls.Add(this.flowSelect);
             this.Controls.Add(this.flowButtons);
+            this.Controls.Add(this.flowGroup);
             this.Controls.Add(this.lHint);
             this.AcceptButton = this.bOk;
             this.CancelButton = this.bCancel;
             this.Name = "FChooseStation";
+            this.flowGroup.ResumeLayout(false);
+            this.flowGroup.PerformLayout();
             this.flowButtons.ResumeLayout(false);
             this.flowButtons.PerformLayout();
+            this.flowSelect.ResumeLayout(false);
+            this.flowSelect.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -97,7 +160,14 @@ namespace GTNSimulator
         #endregion
 
         private System.Windows.Forms.Label lHint;
-        private ExControls.ExListBox lbStations;
+        private System.Windows.Forms.FlowLayoutPanel flowGroup;
+        private System.Windows.Forms.Label lGroup;
+        private ExControls.ExComboBox cbGroup;
+        private ExControls.ExCheckedListBox clbStations;
+        private System.Windows.Forms.FlowLayoutPanel flowSelect;
+        private ExControls.ExButton bAll;
+        private ExControls.ExButton bNone;
+        private System.Windows.Forms.Label lCount;
         private System.Windows.Forms.FlowLayoutPanel flowButtons;
         private ExControls.ExButton bCancel;
         private ExControls.ExButton bOk;

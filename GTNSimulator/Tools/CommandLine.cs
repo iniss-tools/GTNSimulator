@@ -5,8 +5,8 @@ namespace GTNSimulator.Tools;
 
 /// <summary>
 ///     Argumenty príkazového riadka: priečinok grafikonu a súbor scenára bez prepínača, ďalej
-///     <c>--scenario</c>, <c>--day</c>, <c>--from</c>, <c>--speed</c>, <c>--seed</c>, <c>--host</c>, <c>--port</c>
-///     s hodnotou (<c>--day 2026-10-20</c> alebo <c>--day=2026-10-20</c>) a <c>--connect</c>, <c>--plan</c>,
+///     <c>--scenario</c>, <c>--station</c>, <c>--day</c>, <c>--from</c>, <c>--speed</c>, <c>--seed</c>, <c>--host</c>,
+///     <c>--port</c> s hodnotou (<c>--day 2026-10-20</c> alebo <c>--day=2026-10-20</c>) a <c>--connect</c>, <c>--plan</c>,
 ///     <c>--start</c>, <c>--now</c>, <c>--help</c>. Hodnoty z príkazového riadka platia do zatvorenia programu,
 ///     nastavenia sa nimi nemenia. Chybný argument sa vynechá a ohlási v <see cref="Errors" />.
 /// </summary>
@@ -16,6 +16,7 @@ public sealed class CommandLine
     private static readonly string[] TimeFormats = ["H:mm", "H:mm:ss"];
 
     private readonly List<string> _errors = [];
+    private readonly List<string> _stations = [];
 
     private CommandLine()
     {
@@ -35,6 +36,11 @@ public sealed class CommandLine
     ///     Súbor scenára dňa, ktorý sa otvorí po grafikone.
     /// </summary>
     public string? Scenario { get; private set; }
+
+    /// <summary>
+    ///     Stanice grafikonu INISS2 namiesto naposledy vybraných - <c>--station</c> sa dá opakovať aj oddeliť čiarkou.
+    /// </summary>
+    public StationSelector? Stations => _stations.Count > 0 ? StationSelector.Of(_stations) : null;
 
     /// <summary>
     ///     Deň simulácie.
@@ -165,7 +171,7 @@ public sealed class CommandLine
     }
 
     private static bool IsValueOption(string name) =>
-        name is "--scenario" or "--day" or "--from" or "--speed" or "--seed" or "--host" or "--port";
+        name is "--scenario" or "--station" or "--day" or "--from" or "--speed" or "--seed" or "--host" or "--port";
 
     private bool SetFlag(string name)
     {
@@ -197,6 +203,9 @@ public sealed class CommandLine
         {
             case "--scenario":
                 Scenario = value;
+                break;
+            case "--station" when value.Split(',').Any(token => token.Trim().Length > 0):
+                _stations.AddRange(value.Split(','));
                 break;
             case "--day" when DateOnly.TryParseExact(value, DayFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day):
                 Day = day;

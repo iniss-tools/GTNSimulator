@@ -129,6 +129,12 @@
   <data name="tsmimReloadGvd.Text" xml:space="preserve">
     <value>Načíst grafikon &amp;znovu</value>
   </data>
+  <data name="tsmimStations.Text" xml:space="preserve">
+    <value>S&amp;tanice…</value>
+  </data>
+  <data name="tsmimStations.ToolTipText" xml:space="preserve">
+    <value>Vybrat stanice grafikonu INISS2, které se simulují najednou</value>
+  </data>
   <data name="tsmimOpenScenario.Text" xml:space="preserve">
     <value>Otevřít &amp;scénář…</value>
   </data>
@@ -342,6 +348,12 @@
   <data name="tslSearch.ToolTipText" xml:space="preserve">
     <value>Hledat vlak podle čísla nebo názvu</value>
   </data>
+  <data name="tslStation.ToolTipText" xml:space="preserve">
+    <value>Ukázat vlaky jedné stanice</value>
+  </data>
+  <data name="tscbStation.ToolTipText" xml:space="preserve">
+    <value>Ukázat vlaky jedné stanice</value>
+  </data>
   <data name="tstbSearch.ToolTipText" xml:space="preserve">
     <value>Hledat vlak podle čísla nebo názvu</value>
   </data>
@@ -413,6 +425,9 @@
   </data>
   <data name="tsbSaveScenario.ToolTipText" xml:space="preserve">
     <value>Uložit scénář dne (seed a ruční změny)</value>
+  </data>
+  <data name="cStation.HeaderText" xml:space="preserve">
+    <value>Stanice</value>
   </data>
   <data name="cRouting.HeaderText" xml:space="preserve">
     <value>Směr</value>

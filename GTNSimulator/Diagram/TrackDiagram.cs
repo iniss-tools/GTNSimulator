@@ -35,6 +35,7 @@ internal sealed class TrackDiagram : Control, IThemeable
     private Drag? _drag;
     private object? _tipTarget;
     private int _headerWidth;
+    private string _caption = "";
     private int _rowHeight;
     private bool _updatingScroll;
     private bool _darkScrollBars;
@@ -102,6 +103,27 @@ internal sealed class TrackDiagram : Control, IThemeable
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IReadOnlyCollection<TrainRun> SelectedRuns => _selected;
+
+    /// <summary>
+    ///     Popis v rohu nad koľajami, napríklad názov stanice pri viacerých staniciach. Prázdny sa nekreslí.
+    /// </summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string Caption
+    {
+        get => _caption;
+        set
+        {
+            value ??= "";
+            if (value == _caption)
+                return;
+
+            _caption = value;
+            MeasureHeader();
+            UpdateScrollBars();
+            Invalidate();
+        }
+    }
 
     private int RowHeight => _rowHeight > 0 ? _rowHeight : Font.Height + LogicalToDeviceUnits(8);
 
@@ -297,6 +319,9 @@ internal sealed class TrackDiagram : Control, IThemeable
     private void MeasureHeader()
     {
         var widest = _lanes.Select(lane => TextRenderer.MeasureText(lane.Track.Key, Font).Width).DefaultIfEmpty(0).Max();
+        // dlhy nazov stanice sa skrati, aby hlavicka nezabrala diagram
+        if (_caption.Length > 0)
+            widest = Math.Max(widest, Math.Min(TextRenderer.MeasureText(_caption, BoldFont).Width, LogicalToDeviceUnits(160)));
         _headerWidth = Math.Max(widest, TextRenderer.MeasureText("00", Font).Width) + LogicalToDeviceUnits(16);
     }
 
@@ -952,6 +977,12 @@ internal sealed class TrackDiagram : Control, IThemeable
         }
 
         g.ResetClip();
+
+        if (_caption.Length > 0)
+            TextRenderer.DrawText(g, _caption, BoldFont,
+                new Rectangle(LogicalToDeviceUnits(6), 0, _headerWidth - LogicalToDeviceUnits(8), plot.Top), _panelFore,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix |
+                TextFormatFlags.EndEllipsis);
 
         using var border = new Pen(Blend(_panelBack, _panelFore, 0.25));
         g.DrawLine(border, _headerWidth - 1, 0, _headerWidth - 1, plot.Bottom);
