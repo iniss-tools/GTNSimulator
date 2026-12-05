@@ -19,7 +19,8 @@ namespace GTNSimulator.Headless;
 /// <summary>
 ///     Regresný beh bez okna: overí prístup do StationSimulatora, načíta grafikon a naplánuje deň (losovanie po vlakoch,
 ///     alebo podľa scenára), pripojí sa k INISSu, odohrá nábeh, spustí záznam komunikácie tabúľ, odohrá úsek dňa, nechá
-///     INISS dopísať tabule, záznam zastaví a porovná ho so základom. Čo sa nezadalo, doplní z poznámky základu
+///     INISS dopísať tabule, záznam zastaví a porovná ho so základom (tabule aj hlásenia ústrední a rozhlasu vzdialeného
+///     INISSu). Čo sa nezadalo, doplní z poznámky základu
 ///     (<see cref="RunNote" />). Objekt je na jeden beh.
 /// </summary>
 public sealed class HeadlessRun
@@ -203,15 +204,17 @@ public sealed class HeadlessRun
 
         var plan = PlanMatchOf(baseNote, _note);
         if (baseline is null)
-            return Report(RegressionResult.Recorded, recording, null, null, plan, 0, []);
+            return Report(RegressionResult.Recorded, recording, null, null, plan, (0, []), (0, []));
 
         _out.WriteLine(Texts.F(Resources.Cli_Comparing, baseline.Name));
         var comparison = await api.CompareAsync(baseline.Name, recording, cancel).ConfigureAwait(false);
         var baseSide = baseNote is null ? (fromTime, speed) : (baseNote.Day.ToDateTime(baseNote.From), (double)baseNote.Speed);
         var boards = RegressionReportWriter.Boards(comparison, baseSide, (fromTime, speed));
+        var announcements = RegressionReportWriter.Announcements(comparison, baseSide, (fromTime, speed));
+        var result = boards.Count == 0 && announcements.Count == 0 ? RegressionResult.Same : RegressionResult.Different;
 
-        return Report(boards.Count == 0 ? RegressionResult.Same : RegressionResult.Different, recording, baseline.Name,
-            StationSimulatorClient.CompareUrl(api.BaseUri, baseline.Name, recording), plan, comparison.Boards.Count, boards);
+        return Report(result, recording, baseline.Name, StationSimulatorClient.CompareUrl(api.BaseUri, baseline.Name, recording), plan,
+            (comparison.Boards.Count, boards), (comparison.Announcements.Count, announcements));
     }
 
     #region StationSimulator
@@ -620,11 +623,15 @@ public sealed class HeadlessRun
         _err.WriteLine(Texts.F(Resources.Cli_Warning, text));
     }
 
-    private RegressionReport Report(RegressionResult result, string recording, string? baseline, string? url, PlanMatch plan, int boardCount,
-        IReadOnlyList<BoardReport> boards)
+    /// <summary>
+    ///     Výsledok s počtom porovnaných tabúľ a postupností hlásení a tými, ktoré sa líšia.
+    /// </summary>
+    private RegressionReport Report(RegressionResult result, string recording, string? baseline, string? url, PlanMatch plan,
+        (int Count, IReadOnlyList<BoardReport> Different) boards, (int Count, IReadOnlyList<AnnouncementReport> Different) announcements)
     {
-        Log.Information("Regresny beh skoncil: {Result}, zaznam {Recording}, zaklad {Baseline}, rozdielne tabule {Boards}/{Total}",
-            result, recording, baseline, boards.Count, boardCount);
+        Log.Information("Regresny beh skoncil: {Result}, zaznam {Recording}, zaklad {Baseline}, rozdielne tabule {Boards}/{Total}, " +
+                        "rozdielne hlasenia {Announcements}/{AnnouncementTotal}", result, recording, baseline, boards.Different.Count, boards.Count,
+            announcements.Different.Count, announcements.Count);
 
         return new RegressionReport
         {
@@ -636,8 +643,10 @@ public sealed class HeadlessRun
             Plan = plan,
             Sent = Volatile.Read(ref _sent),
             Rejected = _rejected,
-            BoardCount = boardCount,
-            Boards = boards,
+            BoardCount = boards.Count,
+            Boards = boards.Different,
+            AnnouncementCount = announcements.Count,
+            Announcements = announcements.Different,
             Warnings = _warnings.ToList()
         };
     }

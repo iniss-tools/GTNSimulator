@@ -1,11 +1,12 @@
 using GTNSimulator.Net;
 using StationSimulator.Contracts.Auth;
+using StationSimulator.Contracts.Display;
 using StationSimulator.Contracts.Recordings;
 
 namespace GTNSimulatorTests.Headless;
 
 /// <summary>
-///     StationSimulator bez siete - zapamätá si volania a poznámku záznamu, porovnanie vráti nastavené.
+///     StationSimulator bez siete - zapamätá si volania a poznámku záznamu, porovnanie tabúľ a hlásení vráti nastavené.
 /// </summary>
 internal sealed class FakeStationSimulator : IStationSimulatorApi
 {
@@ -67,4 +68,10 @@ internal sealed class FakeStationSimulator : IStationSimulatorApi
     }
 
     public static RecordingSideDto Side(string name) => new(name, DateTimeOffset.Now, 60, null);
+
+    /// <summary>
+    ///     Dohrané hlásenie s nahrávkami od <paramref name="start" /> [s od začiatku záznamu].
+    /// </summary>
+    public static RecordedAnnouncementDto Announcement(double start, params string[] sounds) =>
+        new(start, start + 0.1, AnnouncementResult.Completed, sounds);
 }

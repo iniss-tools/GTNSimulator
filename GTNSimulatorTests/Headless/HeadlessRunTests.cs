@@ -5,13 +5,15 @@ using GTNSimulator.Headless.Report;
 using GTNSimulator.XML;
 using GTNSimulatorTests.Mcp;
 using StationSimulator.Contracts.Auth;
+using StationSimulator.Contracts.Display;
 using StationSimulator.Contracts.Recordings;
 
 namespace GTNSimulatorTests.Headless;
 
 /// <summary>
 ///     Regresný beh bez okna nad testovacím grafikonom s falošným INISSom a StationSimulatorom: poradie volaní záznamu,
-///     poznámka s parametrami, doplnenie zo základu, výsledok porovnania, návratový kód a zastavenie záznamu pri chybe.
+///     poznámka s parametrami, doplnenie zo základu, výsledok porovnania tabúľ a hlásení, návratový kód a zastavenie záznamu
+///     pri chybe.
 /// </summary>
 [TestClass]
 public sealed class HeadlessRunTests
@@ -148,6 +150,110 @@ public sealed class HeadlessRunTests
         Assert.AreEqual(new DateTime(2024, 1, 1, 10, 16, 0), board.Steps[0].After!.Time);
         Assert.IsNull(board.Steps[1].Before);
         StringAssert.Contains(output, "Os 2005 | 10:25");
+    }
+
+    [TestMethod]
+    public async Task Beh_RozdielLenVHlaseniach_VratiKodJedna()
+    {
+        using var iniss = new FakeIniss();
+        var simulator = new FakeStationSimulator();
+        simulator.Items.Add(new RecordingInfoDto("rec-1", 100, DateTimeOffset.Now, 60, [1], 10, null));
+
+        RecordedAnnouncementDto Played(double start, params string[] sounds) => FakeStationSimulator.Announcement(start, sounds);
+
+        var board = new BoardStateDto(0, 0, ["Odchody"]);
+        simulator.Comparison = new RecordingComparisonDto(FakeStationSimulator.Side("rec-1"), FakeStationSimulator.Side("rec-new"),
+            [new BoardComparisonDto("1-3", "Odchody", BoardDifference.Same, 1, 1, [new ComparisonStepDto(ComparisonStepKind.Same, board, board)])])
+        {
+            Announcements =
+            [
+                new AnnouncementComparisonDto("2-1", "Ústredňa", 1, null, BoardDifference.Different, 2, 3,
+                [
+                    new AnnouncementStepDto(ComparisonStepKind.Same, Played(0.1, "CZ/gong"), Played(0.1, "CZ/gong")),
+                    new AnnouncementStepDto(ComparisonStepKind.Changed, Played(0.5, "CZ/vlak/2005", "CZ/kolaj/2"),
+                        Played(0.6, "CZ/vlak/2005", "CZ/kolaj/3") with { Pauses = [new SoundPauseDto(0, 0), new SoundPauseDto(0, 500)] }),
+                    new AnnouncementStepDto(ComparisonStepKind.Added, null, Played(0.7, "CZ/gong"))
+                ]),
+                new AnnouncementComparisonDto("2-1", "Ústredňa", 2, null, BoardDifference.Same, 1, 1,
+                    [new AnnouncementStepDto(ComparisonStepKind.Same, Played(0.2, "CZ/gong"), Played(0.2, "CZ/gong"))]),
+                new AnnouncementComparisonDto("3-1", "", 0, "", BoardDifference.OnlyB, 0, 1,
+                [
+                    new AnnouncementStepDto(ComparisonStepKind.Added, null,
+                        Played(0.4, "CZ/vlak/2005") with { Title = "Os 2005", Circuit = "Peron" })
+                ])
+            ]
+        };
+
+        var path = Path.Combine(TestContext.TestRunDirectory ?? Path.GetTempPath(), $"regres-{Guid.NewGuid():N}.json");
+        try
+        {
+            var (report, output) = await RunAsync(simulator, Section(iniss.Port, "--compare", "rec-1", "--report", path));
+
+            Assert.AreEqual(RegressionResult.Different, report.Result, output);
+            Assert.AreEqual(1, report.ExitCode);
+            Assert.IsEmpty(report.Boards);
+            Assert.AreEqual(1, report.BoardCount);
+            Assert.AreEqual(3, report.AnnouncementCount);
+            Assert.HasCount(2, report.Announcements);
+
+            var channel = report.Announcements[0];
+            Assert.AreEqual("2-1", channel.Id);
+            Assert.AreEqual(1, channel.Channel);
+            Assert.IsNull(channel.Queue);
+            Assert.HasCount(2, channel.Steps);
+            // 10:10 + 0,5 s záznamu × 600 = 10:15
+            Assert.AreEqual(new DateTime(2024, 1, 1, 10, 15, 0), channel.Steps[0].Before!.Time);
+            Assert.AreEqual(new DateTime(2024, 1, 1, 10, 16, 0), channel.Steps[0].After!.Time);
+            Assert.IsNull(channel.Steps[1].Before);
+
+            var queue = report.Announcements[1];
+            Assert.AreEqual("", queue.Queue);
+            Assert.AreEqual(BoardDifference.OnlyB, queue.Result);
+            Assert.AreEqual("Os 2005", queue.Steps.Single().After!.Title);
+
+            StringAssert.Contains(output, "CZ/vlak/2005, CZ/kolaj/2");
+            StringAssert.Contains(output, "CZ/vlak/2005, CZ/kolaj/3 (pauza 0/500 ms)");
+            StringAssert.Contains(output, "CZ/vlak/2005 | okruh Peron");
+            Assert.IsFalse(output.Contains("1-3 Odchody", StringComparison.Ordinal), output);
+
+            using var json = JsonDocument.Parse(await File.ReadAllTextAsync(path, TestContext.CancellationToken));
+            var root = json.RootElement;
+            Assert.AreEqual("different", root.GetProperty("result").GetString());
+            Assert.AreEqual(1, root.GetProperty("exitCode").GetInt32());
+            Assert.AreEqual(3, root.GetProperty("announcementCount").GetInt32());
+            var steps = root.GetProperty("announcements")[0].GetProperty("steps");
+            Assert.AreEqual("changed", steps[0].GetProperty("kind").GetString());
+            Assert.IsFalse(steps[0].GetProperty("before").TryGetProperty("pauses", out _));
+            Assert.AreEqual(500, steps[0].GetProperty("after").GetProperty("pauses")[1].GetProperty("afterMs").GetInt32());
+            Assert.AreEqual("completed", steps[0].GetProperty("after").GetProperty("result").GetString());
+            Assert.AreEqual("Peron", root.GetProperty("announcements")[1].GetProperty("steps")[0].GetProperty("after").GetProperty("circuit").GetString());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [TestMethod]
+    public async Task Beh_RovnakeHlasenia_VratiKodNula()
+    {
+        using var iniss = new FakeIniss();
+        var simulator = new FakeStationSimulator();
+        simulator.Items.Add(new RecordingInfoDto("rec-1", 100, DateTimeOffset.Now, 60, [1], 10, null));
+
+        var gong = FakeStationSimulator.Announcement(0.1, "CZ/gong");
+        simulator.Comparison = new RecordingComparisonDto(FakeStationSimulator.Side("rec-1"), FakeStationSimulator.Side("rec-new"), [])
+        {
+            Announcements = [new AnnouncementComparisonDto("2-1", "Ústredňa", 1, null, BoardDifference.Same, 1, 1,
+                [new AnnouncementStepDto(ComparisonStepKind.Same, gong, gong)])]
+        };
+
+        var (report, output) = await RunAsync(simulator, Section(iniss.Port, "--compare", "rec-1"));
+
+        Assert.AreEqual(RegressionResult.Same, report.Result, output);
+        Assert.AreEqual(0, report.ExitCode);
+        Assert.AreEqual(1, report.AnnouncementCount);
+        Assert.IsEmpty(report.Announcements);
     }
 
     [TestMethod]

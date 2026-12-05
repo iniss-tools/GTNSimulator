@@ -2975,6 +2975,159 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Bez rozdielov oproti záznamu {0}, porovnané tabule: {1}, kanály a fronty hlásení: {2}..
+        /// </summary>
+        internal static string Cli_ReportSameAnnouncements {
+            get {
+                return ResourceManager.GetString("Cli_ReportSameAnnouncements", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rozdiely oproti záznamu {0} na tabuliach: {1} z {2}, v kanáloch a frontách hlásení: {3} z {4}..
+        /// </summary>
+        internal static string Cli_ReportDifferentAnnouncements {
+            get {
+                return ResourceManager.GetString("Cli_ReportDifferentAnnouncements", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}: {2}.
+        /// </summary>
+        internal static string Cli_ReportAnnouncements {
+            get {
+                return ResourceManager.GetString("Cli_ReportAnnouncements", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to kanál {0}.
+        /// </summary>
+        internal static string Cli_AnnouncementChannel {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementChannel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to rozhlas.
+        /// </summary>
+        internal static string Cli_AnnouncementAudio {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementAudio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to fronta {0}.
+        /// </summary>
+        internal static string Cli_AnnouncementQueue {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementQueue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to fronta.
+        /// </summary>
+        internal static string Cli_AnnouncementSingleQueue {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementSingleQueue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ústredňa AK Signal.
+        /// </summary>
+        internal static string Cli_AnnouncementExchangeDevice {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementExchangeDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rozhlas vzdialeného INISSu.
+        /// </summary>
+        internal static string Cli_AnnouncementRemoteDevice {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementRemoteDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to hlásenia len v základe.
+        /// </summary>
+        internal static string Cli_AnnouncementsOnlyBaseline {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementsOnlyBaseline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to hlásenia len v novom zázname.
+        /// </summary>
+        internal static string Cli_AnnouncementsOnlyCurrent {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementsOnlyCurrent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to iné hlásenie.
+        /// </summary>
+        internal static string Cli_StepAnnouncementChanged {
+            get {
+                return ResourceManager.GetString("Cli_StepAnnouncementChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to titulok {0}.
+        /// </summary>
+        internal static string Cli_AnnouncementTitle {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (pauza {1}/{2} ms).
+        /// </summary>
+        internal static string Cli_AnnouncementPause {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementPause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to hodnota {0}.
+        /// </summary>
+        internal static string Cli_AnnouncementValue {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to okruh {0}.
+        /// </summary>
+        internal static string Cli_AnnouncementCircuit {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementCircuit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (bez nahrávok).
+        /// </summary>
+        internal static string Cli_AnnouncementEmpty {
+            get {
+                return ResourceManager.GetString("Cli_AnnouncementEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Upozornenie: {0}.
         /// </summary>
         internal static string Cli_Warning {
@@ -3236,8 +3389,8 @@ namespace GTNSimulator.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Regresný test GTNSimulatora bez okna: prehrá úsek dňa do INISSu, v StationSimulatore nahrá, čo ukazovali tabule,
-        ///a porovná to so starším záznamom.
+        ///   Looks up a localized string similar to Regresný test GTNSimulatora bez okna: prehrá úsek dňa do INISSu, v StationSimulatore nahrá, čo ukazovali tabule
+        ///a hlásil rozhlas, a porovná to so starším záznamom.
         ///
         ///gtnsim [grafikon] [scenár.gtn] [prepínače]
         ///

@@ -1048,6 +1048,57 @@ Hodnoty z príkazového riadka platia do zatvorenia programu, nastavenia sa neme
   <data name="Cli_ReportMoreSteps" xml:space="preserve">
     <value>  ... a ďalšie rozdiely: {0}</value>
   </data>
+  <data name="Cli_ReportSameAnnouncements" xml:space="preserve">
+    <value>Bez rozdielov oproti záznamu {0}, porovnané tabule: {1}, kanály a fronty hlásení: {2}.</value>
+  </data>
+  <data name="Cli_ReportDifferentAnnouncements" xml:space="preserve">
+    <value>Rozdiely oproti záznamu {0} na tabuliach: {1} z {2}, v kanáloch a frontách hlásení: {3} z {4}.</value>
+  </data>
+  <data name="Cli_ReportAnnouncements" xml:space="preserve">
+    <value>{0}, {1}: {2}</value>
+  </data>
+  <data name="Cli_AnnouncementChannel" xml:space="preserve">
+    <value>kanál {0}</value>
+  </data>
+  <data name="Cli_AnnouncementAudio" xml:space="preserve">
+    <value>rozhlas</value>
+  </data>
+  <data name="Cli_AnnouncementQueue" xml:space="preserve">
+    <value>fronta {0}</value>
+  </data>
+  <data name="Cli_AnnouncementSingleQueue" xml:space="preserve">
+    <value>fronta</value>
+  </data>
+  <data name="Cli_AnnouncementExchangeDevice" xml:space="preserve">
+    <value>Ústredňa AK Signal</value>
+  </data>
+  <data name="Cli_AnnouncementRemoteDevice" xml:space="preserve">
+    <value>Rozhlas vzdialeného INISSu</value>
+  </data>
+  <data name="Cli_AnnouncementsOnlyBaseline" xml:space="preserve">
+    <value>hlásenia len v základe</value>
+  </data>
+  <data name="Cli_AnnouncementsOnlyCurrent" xml:space="preserve">
+    <value>hlásenia len v novom zázname</value>
+  </data>
+  <data name="Cli_StepAnnouncementChanged" xml:space="preserve">
+    <value>iné hlásenie</value>
+  </data>
+  <data name="Cli_AnnouncementTitle" xml:space="preserve">
+    <value>titulok {0}</value>
+  </data>
+  <data name="Cli_AnnouncementPause" xml:space="preserve">
+    <value>{0} (pauza {1}/{2} ms)</value>
+  </data>
+  <data name="Cli_AnnouncementValue" xml:space="preserve">
+    <value>hodnota {0}</value>
+  </data>
+  <data name="Cli_AnnouncementCircuit" xml:space="preserve">
+    <value>okruh {0}</value>
+  </data>
+  <data name="Cli_AnnouncementEmpty" xml:space="preserve">
+    <value>(bez nahrávok)</value>
+  </data>
   <data name="Cli_Warning" xml:space="preserve">
     <value>Upozornenie: {0}</value>
   </data>
@@ -1136,8 +1187,8 @@ Hodnoty z príkazového riadka platia do zatvorenia programu, nastavenia sa neme
     <value>Výsledok zapísaný do {0}.</value>
   </data>
   <data name="Cli_Help" xml:space="preserve">
-    <value>Regresný test GTNSimulatora bez okna: prehrá úsek dňa do INISSu, v StationSimulatore nahrá, čo ukazovali tabule,
-a porovná to so starším záznamom.
+    <value>Regresný test GTNSimulatora bez okna: prehrá úsek dňa do INISSu, v StationSimulatore nahrá, čo ukazovali tabule
+a hlásil rozhlas, a porovná to so starším záznamom.
 
 gtnsim [grafikon] [scenár.gtn] [prepínače]
 
@@ -1158,7 +1209,7 @@ scenár.gtn: scenár dňa s ručnými zmenami
 --report súbor: výsledok do súboru, .json ako JSON, inak text
 
 Prístupový kľúč StationSimulatora je v nastaveniach GTNSimulatora alebo v premennej STATIONSIMULATOR_KEY.
-Návratový kód: 0 bez rozdielov alebo nový základ, 1 rozdiely na tabuliach, 2 chyba.</value>
+Návratový kód: 0 bez rozdielov alebo nový základ, 1 rozdiely na tabuliach alebo v hláseniach, 2 chyba.</value>
   </data>
   <data name="Cli_ArgsErrors" xml:space="preserve">
     <value>Chybné argumenty príkazového riadka:

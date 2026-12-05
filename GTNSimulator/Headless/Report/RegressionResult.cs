@@ -14,12 +14,12 @@ public enum RegressionResult
     [JsonStringEnumMemberName("recorded")] Recorded,
 
     /// <summary>
-    ///     Tabule ukazovali to isté ako v základe (kód 0).
+    ///     Tabule ukazovali a rozhlas hlásil to isté ako v základe (kód 0).
     /// </summary>
     [JsonStringEnumMemberName("same")] Same,
 
     /// <summary>
-    ///     Tabule sa od základu líšia (kód 1).
+    ///     Tabule alebo hlásenia sa od základu líšia (kód 1).
     /// </summary>
     [JsonStringEnumMemberName("different")] Different,
 

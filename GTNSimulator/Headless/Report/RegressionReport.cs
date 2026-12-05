@@ -61,6 +61,16 @@ public sealed record RegressionReport
     public IReadOnlyList<BoardReport> Boards { get; init; } = [];
 
     /// <summary>
+    ///     Počet porovnaných postupností hlásení - kanálov ústrední AK Signal a front rozhlasu vzdialeného INISSu.
+    /// </summary>
+    public int AnnouncementCount { get; init; }
+
+    /// <summary>
+    ///     Kanály a fronty, ktorých hlásenia sa od základu líšia.
+    /// </summary>
+    public IReadOnlyList<AnnouncementReport> Announcements { get; init; } = [];
+
+    /// <summary>
     ///     Upozornenia behu (iné parametre ako základ, odmietnuté správy, zrýchlenie).
     /// </summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
